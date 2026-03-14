@@ -1,15 +1,16 @@
-
+#pragma once
 #include <cassert>
 #include <cstdint>
 #include <queue>
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include "../socket/channel.hh"
+// #include "../socket/channel.hh"
 
 
 struct TaskContext {
-    Channel channel;
+    // Channel channel;
+    int fd;
 };
 
 

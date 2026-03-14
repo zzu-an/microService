@@ -28,8 +28,9 @@ public:
 	std::string file_;
 	std::string function_;
 	int line_;
-	static LogLevel filter_level_;
-	static std::ostream* out;
+	inline static LogLevel filter_level_= LogLevel::DEBUG;
+
+	inline static std::ostream* out = &std::cout;
 	std::ostringstream oss;
 
 	Logger(const LogLevel level, const std::string& file, const std::string& function, int line)
@@ -76,7 +77,7 @@ public:
 	bool flag = false;
 };
 
-constexpr std::string getFileName(std::string_view path) {
+inline std::string getFileName(std::string_view path) {
 	auto pos = path.find_last_of("/\\");
 	return std::string((pos == std::string_view::npos) ? path : path.substr(pos + 1));
 }
@@ -85,5 +86,3 @@ constexpr std::string getFileName(std::string_view path) {
 #define LOG_IMPL(level) Logger(level, getFileName(__FILE__), __FUNCTION__, __LINE__)
 #define LOG_DEBUG LOG_IMPL(LogLevel::DEBUG)
 #define LOG LOG_IMPL(LogLevel::INFO)
-LogLevel Logger::filter_level_ = LogLevel::DEBUG;
-std::ostream* Logger::out = &std::cout;

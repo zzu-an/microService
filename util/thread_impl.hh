@@ -19,8 +19,7 @@ inline auto get_std_thread_tid() {
 }
 
 
-
-uint64_t get_os_thread_id() {
+inline uint64_t get_os_thread_id() {
 #if defined(__linux__)
 	return static_cast<uint64_t>(syscall(SYS_gettid));
 #elif defined(__APPLE__)

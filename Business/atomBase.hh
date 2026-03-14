@@ -6,7 +6,10 @@
  *   - None
  ************************************************************************/
 #pragma once
-#include <functional>
+
+
+
+#include "atomDefine.hh"
 
 #include "../coro/future/future.hh"
 #include "../service/task.hh"
@@ -14,22 +17,17 @@
 using namespace coro;
 
 
-#define REGISTER ftbs.push_back()
-
+template<typename T>
 class AtomBase {
 public:
+	virtual ~AtomBase() = default;
+
 	AtomBase() {
 		init();
 	}
 
-	[[Route("mi",1)]]
-	future_t Test(TaskContext& task_context,mem::Slice slice);
 
-
-
-	virtual void init()=0;
-
-	static std::vector<std::function<future_t(TaskContext& task_context,mem::Slice slice)>> ftbs;
+	virtual void init(){}
 	/*
 	 * -1:表示任意
 	 * >=0:就是索引

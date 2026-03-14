@@ -6,7 +6,7 @@
  *   - None
  ************************************************************************/
 #pragma once
-#include "coro/executor/schedule.hh"
+#include "../executor/schedule.hh"
 
 
 namespace coro {

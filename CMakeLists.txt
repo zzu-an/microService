@@ -2,10 +2,48 @@ cmake_minimum_required(VERSION 3.28)
 project(microservices)
 
 set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # 必须放在前面
+
+
+#set(CMAKE_C_COMPILER /opt/homebrew/opt/llvm/bin/clang)
+#set(CMAKE_CXX_COMPILER /opt/homebrew/opt/llvm/bin/clang++)
+#execute_process(
+#        COMMAND xcrun --show-sdk-path
+#        OUTPUT_VARIABLE MACOS_SDK_PATH
+#        OUTPUT_STRIP_TRAILING_WHITESPACE
+#)
+
+#set(CMAKE_OSX_SYSROOT ${MACOS_SDK_PATH})
+#
+#
+#add_compile_options(-isysroot ${MACOS_SDK_PATH})
+#add_link_options(-isysroot ${MACOS_SDK_PATH})
+# 关闭 modules scanning
+#set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
+
+
+#set(CMAKE_TOOLCHAIN_FILE "/home/an/vcpkg/scripts/buildsystems/vcpkg.cmake")
+
+
+# 指定 vcpkg toolchain 文件
+set(CMAKE_TOOLCHAIN_FILE "/home/an/vcpkg/scripts/buildsystems/vcpkg.cmake" CACHE FILEPATH "")
+include(${CMAKE_TOOLCHAIN_FILE})
+
+
+
+# 如果使用 Clang，需要指定 libc++
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    message(STATUS "Using Clang, set libc++")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++ -fcoroutines-ts")
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -stdlib=libc++")
+endif()
+
+
 
 enable_testing()
 find_package(GTest REQUIRED)
-
+#find_package(CXX REQUIRED)  # 会自动检测 libc++
 
 aux_source_directory(event/ event_var)
 aux_source_directory(util/ util_var)
@@ -14,6 +52,52 @@ aux_source_directory(timer/ timer_var)
 aux_source_directory(coro/ coro_var)
 
 
+
+add_subdirectory(build)
+
+#add_custom_target(
+#        run_codegen
+#        COMMAND codegen_service
+#            -p ${CMAKE_BINARY_DIR}
+#            ${CMAKE_SOURCE_DIR}/Business/atomTest.cc
+#        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+#        DEPENDS codegen_service
+#        COMMENT "Running AST code generater..."
+#)
+
+
+
+# src
+file(GLOB BUILD_FILES ${CMAKE_SOURCE_DIR}/Business/*)
+# dst
+set(GENERATED_DIR
+        ${CMAKE_BINARY_DIR}/generated
+)
+file(MAKE_DIRECTORY ${GENERATED_DIR})
+set(GENERATE_STAMP ${GENERATED_DIR}/codegen.stamp)
+
+add_custom_command(
+        OUTPUT ${GENERATE_STAMP}
+
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${GENERATED_DIR}
+
+        COMMAND
+            codegen_service  -p ${CMAKE_BINARY_DIR} -d ${GENERATED_DIR} ${BUILD_FILES}
+
+        COMMAND ${CMAKE_COMMAND} -E touch ${GENERATE_STAMP}
+
+
+        DEPENDS codegen_service
+#        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Running AST code generater..."
+)
+
+add_custom_target(run_codegen
+        DEPENDS ${GENERATE_STAMP}
+)
+
+file(GLOB GENERATED_SRC
+        ${GENERATED_DIR}/*.cpp)
 
 
 add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var}
@@ -29,24 +113,42 @@ add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var}
         coro/sync/latch.hh
         coro/executor/schedule.hh
         pool/memory/object_pool.hh
-        timer/timer.hh
-        event/epoll.hh
+#        timer/timer.hh
+#        event/epoll.hh
         pool/memory/slab_tier.hh
         pool/memory/slice.hh
         pool/memory/memory_pool.hh
         Business/atomBase.hh
+        Business/atomDefine.hh
+        Business/atomTest.hh
+        Business/atomTest.cc
+        routes/routes.hh
+        ${GENERATED_SRC}
+        util/file.hh
 )
+
+add_dependencies(microservices run_codegen)
+
+# 只匹配特定扩展名
+
+
+
+
+
+
+
 
 add_executable(microtest ${util_var} ${log_var} ${coro_var}
         log/log_single_thread.h
 #         test/coro_test.cc
 #        test/lock_free_queue.cc
         test/thread_transfer.cc
+        test/routes_reg.cc
 )
 target_link_libraries(microtest GTest::gtest GTest::gtest_main pthread)
 
 target_include_directories(microtest PRIVATE ${CMAKE_SOURCE_DIR})
-target_include_directories(microservices PRIVATE ${CMAKE_SOURCE_DIR})
+target_include_directories(microservices PRIVATE ${CMAKE_SOURCE_DIR} ${util_var})
 
 add_subdirectory(third/fmt)
 target_link_libraries(microservices PRIVATE fmt::fmt)

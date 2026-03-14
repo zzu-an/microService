@@ -67,3 +67,13 @@ TEST(multi_thread_transfer_medium_object,buffer) {
 	});
 }
 
+#include <iostream>
+#include <string>
+#include <filesystem>
+
+#define GET_DIR(file) std::filesystem::path(file).parent_path().string()
+
+
+TEST(A,B) {
+	std::cout << GET_DIR(__FILE__)+"/../routes/routes.hh";
+}

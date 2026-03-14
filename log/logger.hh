@@ -189,8 +189,8 @@ void Logger::WriteLogImpl(
 	}
 }
 
-void Logger::ReadLogImpl() {
-	static_assert(false);
-};
+// void Logger::ReadLogImpl() {
+// 	static_assert(false);
+// };
 
 

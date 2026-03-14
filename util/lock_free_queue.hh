@@ -8,7 +8,7 @@
 #pragma once
 #include <atomic>
 #include <unistd.h>
-#include "pool/memory/allocator.hh"
+#include "../pool/memory/object_pool.hh"
 
 template<class T>
 struct Node {
@@ -29,21 +29,22 @@ template<typename T>
 class MpscQueue {
 public:
 	MpscQueue() {
-		auto* dummy = memory::construct<Node<T>>(allocator_);
+
+		auto* dummy = allocator_.create<Node<T>>();
 		head_ = dummy;
 		tail_.store(dummy,std::memory_order_relaxed);
 	}
 
 	void push(T& value) {
 		size_++;
-		auto* node = memory::construct<Node<T>>(allocator_,value);
+		auto* node = allocator_.create<Node<T>>(value);
 		auto* old_value = tail_.exchange(node,std::memory_order_relaxed);
 		old_value->next.store(node,std::memory_order_release);
 	}
 
 	void push(T&& value) {
 		size_++;
-		auto* node = memory::construct<Node<T>>(allocator_,std::move(value));
+		auto* node = allocator_.create<Node<T>>(std::move(value));
 		auto* old_value = tail_.exchange(node,std::memory_order_relaxed);
 		old_value->next.store(node,std::memory_order_release);
 	}
@@ -53,7 +54,7 @@ public:
 		if (!node) return false;
 		size_--;
 		out = std::move(node->v);
-		memory::destroy(allocator_,head_);
+		allocator_.destroy(head_);
 		head_ = node;
 		return true;
 	}
@@ -69,7 +70,7 @@ public:
 public:
 	size_t size_;
 	Node<T> * head_;
-	memory::Allocator allocator_{1024,sizeof(Node<T>)};
+	mem::ObjectPool allocator_{1024,sizeof(Node<T>)};
 	alignas(64) std::atomic<Node<T>*> tail_;
 };
 
