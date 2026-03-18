@@ -73,9 +73,6 @@ public:
 	mem::ObjectPool allocator_{1024,sizeof(Node<T>)};
 	alignas(64) std::atomic<Node<T>*> tail_;
 };
-
-
-
 // template<typename T>
 // class MpscQueue {
 // public:
@@ -148,3 +145,46 @@ public:
 // 	 */
 // 	alignas(64) Node<T>* head_;
 // };
+
+
+
+
+
+template<typename T,size_t N>
+class SPSCQueue {
+public:
+	bool push(const T& v) {
+		size_t t = tail.load(std::memory_order_relaxed);
+		size_t next = (t + 1) % N;
+
+		if (next == head.load(std::memory_order_acquire))
+			return false; // full
+
+		buffer[t] = v;
+
+		tail.store(next, std::memory_order_release);
+
+		return true;
+	}
+
+	bool pop(T& v) {
+		size_t h = head.load(std::memory_order_relaxed);
+
+		if (h == tail.load(std::memory_order_acquire))
+			return false; // empty
+
+		v = buffer[h];
+
+		head.store((h + 1) % N, std::memory_order_release);
+
+		return true;
+	}
+
+private:
+	alignas(64) std::atomic<size_t> head{0}; // consumer
+	alignas(64) std::atomic<size_t> tail{0}; // producer
+
+	T buffer[N];
+
+};
+

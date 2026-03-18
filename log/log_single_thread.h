@@ -22,7 +22,7 @@ enum class LogLevel {
 	INFO=1
 };
 
-class Logger {
+class LoggerSingle {
 public:
 	LogLevel level_;
 	std::string file_;
@@ -30,15 +30,16 @@ public:
 	int line_;
 	inline static LogLevel filter_level_= LogLevel::DEBUG;
 
-	inline static std::ostream* out = &std::cout;
+	// inline static std::ostream* out = &std::cout;
+	static std::ostream* out;
 	std::ostringstream oss;
 
-	Logger(const LogLevel level, const std::string& file, const std::string& function, int line)
+	LoggerSingle(const LogLevel level, const std::string& file, const std::string& function, int line)
 		: level_(level), file_(file), function_(function), line_(line) {
 		oss<<"[" << getLevelString()<<"]"<< " [" << file_ << ":" << line_ << " "<< function_ <<"] ";
 	}
 
-	~Logger() {
+	~LoggerSingle() {
 		// 这里可以根据 level_ 决定输出到哪个流，这里统一用 cout 演示
 		if (level_ < filter_level_)return;
 		if (flag) {
@@ -60,7 +61,7 @@ public:
 
 
 	template<typename T>
-	Logger& operator<<(const T& value) {
+	LoggerSingle& operator<<(const T& value) {
 		// 将数据写入内部的 stringstream 缓冲区
 		// 这里为了简化演示，直接输出（实际项目中建议用 stringstream 缓冲）
 		// 实际项目中：buffer_ << value;
@@ -68,7 +69,7 @@ public:
 		return *this;
 	}
 
-	Logger& operator<<(std::ostream& (*manip)(std::ostream&)) {
+	LoggerSingle& operator<<(std::ostream& (*manip)(std::ostream&)) {
 		// 实际项目中：manip(buffer_); 然后在这里触发真正的输出
 		flag = true;
 		manip(oss);
@@ -81,8 +82,8 @@ inline std::string getFileName(std::string_view path) {
 	auto pos = path.find_last_of("/\\");
 	return std::string((pos == std::string_view::npos) ? path : path.substr(pos + 1));
 }
-// #define LOG_IMPL(level) Logger(level, __FILE__, __FUNCTION__, __LINE__)
+// #define LOG_IMPL(level) LoggerSingle(level, __FILE__, __FUNCTION__, __LINE__)
 
-#define LOG_IMPL(level) Logger(level, getFileName(__FILE__), __FUNCTION__, __LINE__)
+#define LOG_IMPL(level) LoggerSingle(level, getFileName(__FILE__), __FUNCTION__, __LINE__)
 #define LOG_DEBUG LOG_IMPL(LogLevel::DEBUG)
 #define LOG LOG_IMPL(LogLevel::INFO)
