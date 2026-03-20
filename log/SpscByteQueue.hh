@@ -19,95 +19,195 @@
 
 #include "log_single_thread.h"
 
-enum HeaderType : uint8_t {
+enum class HeaderType : uint8_t {
     data=0,
-    padding // padding目前就是换行用的
+    padding=1 // padding目前就是换行用的
 };
 
 struct Header {
-    HeaderType header_type;
-    size_t msg_length;
+    uint32_t header_type:1;
+    uint32_t length:31;
+
+    Header()=default;
+    Header(HeaderType type,size_t len) {
+        header_type = static_cast<uint32_t>(type);
+        length = len & 0x7FFFFFFF;
+    }
+
+    Header(HeaderType type,uint32_t len) {
+        header_type = static_cast<uint32_t>(type);
+        length = len & 0x7FFFFFFF;
+    }
+
+    Header(uint32_t raw) {
+        header_type = (raw >> 31) & 1;
+        length = raw & 0x7FFFFFFF;
+    }
+
+    [[nodiscard]] uint32_t toRaw() const {
+        return (header_type << 31) | length;
+    }
+
+
+    HeaderType getType() const {
+        return static_cast<HeaderType>(header_type);
+    }
+
+    uint32_t getLength() const {
+        return length;
+    }
+
 };
-
-
-
-
-
-template<size_t N>
-class SpscByteQueue {
-public:
-    // 之前的逻辑有问题 对于插入失败的情况 不能正常回退
-    char* apply_write(size_t len) {
-
-        // 用于回退使用
-        auto write_cursor = write_t;
-
-        // 首先判断是否换行
-        if (write_t + len + GUARD + 1 >= capacity) {
-            buffer[write_t] = 255;
-            write_t = 0;
-        }
-
-        // 不同步
-        if (read_t >write_t + len + GUARD || read_t < write_t) {
-            // 够写
-            reserve_t = len + GUARD;
-            return ptr(write_t);
-        }
-
-        // 同步
-        read_t = read_pos.load(std::memory_order::acquire);
-        if (read_t >write_t + len + GUARD || read_t < write_t) {
-            // 够写
-            reserve_t = len + GUARD;
-            return ptr(write_t);
-        }else {
-            // 日志真的满了
-            buffer[write_t] = 0; // 换行一定失败
-            write_t = write_cursor; // 重置write_t
-            reserve_t = 0;
-            return nullptr;
-        }
-    }
-
-    /// 同步
-    void commit_write() {
-        write_t += reserve_t;
-        LOG<<"当前提交，"<<write_t <<"   ====   "<<capacity;
-        write_pos.store(write_t,std::memory_order::release);
-    }
-
-    void apply_read(size_t &read_pos_,size_t &write_pos_) const {
-        read_pos_ = read_pos.load(std::memory_order::relaxed);
-        write_pos_ = write_pos.load(std::memory_order_acquire);
-    }
-
-    void commit_read(const size_t read_) {
-        read_pos.store(read_,std::memory_order_relaxed);
-    }
-
-
-    char* ptr(size_t pos) {
-        return buffer+pos;
-    }
-
-
-
-
-
-    static constexpr size_t GUARD = 64;
-
-    alignas(64) std::atomic<size_t> write_pos{GUARD};
-    alignas(64) std::atomic<size_t> read_pos{0};
-    size_t read_t{0};
-    size_t write_t{GUARD};
-    size_t reserve_t{0};
-    size_t capacity = 1 << N;
-    char* buffer = new char[1 << N];
-};
-
 
 # define M 8
+
+template<size_t N=M>
+class SpscByteQueue {
+public:
+    struct  Meta {
+
+        Meta(char *st, char *cur, size_t len)
+            : st(st),
+              cur(cur),
+              len(static_cast<uint32_t>(len)) {
+        }
+
+        Meta()=default;
+
+        char* data(){return cur;}
+        uint32_t size(){return len;}
+    private:
+        char* st;
+        char* cur;
+        uint32_t len;
+        friend class SpscByteQueue;
+    };
+
+    // 这里会申请出内存
+    // 不要把 状态判断 与 逻辑流程 混合在一起
+
+    enum class WriteState {
+        OK,         // 可以直接写
+        NEED_WRAP,  // 需要换行
+        NO_SPACE    // 完全不够
+    };
+
+    WriteState check_space(size_t write_t,
+        size_t read_cache,
+        size_t need,   // len + HEADER_SIZE
+        size_t capacity
+    ){
+        if (write_t + need > capacity) {
+
+        }
+    }
+
+    Meta apply_write(uint32_t len) {
+        bool upt_flag = false;
+        while (true) {
+            if (write_t + len + HEADER_SIZE>capacity) { // 可以等于
+                // 换行
+                if (write_t >= read_cache && len + HEADER_SIZE < read_cache) {
+                    // 有效换行
+                    auto header = Header(HeaderType::padding,0u);
+                    memcpy(ptr(write_t),&header,HEADER_SIZE);// 不用担心不够储存
+                    LOG<<"换行" << write_t << " " <<len << " " <<HEADER_SIZE << " " <<capacity;
+                    write_t = 0;
+                    continue;
+                }
+            }else {
+
+                if (write_t>=read_cache || write_t + len + HEADER_SIZE < read_cache) {
+                    // 不用换行 而且 读写间距正常
+                    write_t += len+HEADER_SIZE;
+                    auto meta = Meta{ptr(write_t),ptr(write_t),len+HEADER_SIZE};
+                    auto header = Header(HeaderType::data,len+HEADER_SIZE);
+                    append(meta,&header,HEADER_SIZE);
+                    LOG<<"新增成功";
+                    return meta;
+                }
+                // 不用换行 但是 读写间距不够
+                if (!upt_flag) {
+                    // 看看是不是read没有更新导致的
+                    read_cache = read_pos.load(std::memory_order::relaxed);
+                    upt_flag = true;
+                    LOG<<"更新read" << read_cache;
+                    continue;
+                }
+            }
+            // read更新也不够
+            LOG<<"不够 太不够了";
+            return Meta{nullptr,nullptr,0};
+        }
+    }
+
+    static void append(Meta& msg,const void* data,size_t len) {
+        if (msg.len>len) {
+            memcpy(msg.cur,data,len);
+            msg.cur +=len;
+            msg.len-=len;
+        }else {
+            memcpy(msg.cur,data,msg.len);
+            msg.cur +=msg.len;
+            msg.len = 0;
+        }
+    };
+
+    void commit_write() {
+        write_pos.store(write_t,std::memory_order_release);
+    }
+
+    void apply_read() {
+        write_t = write_pos.load(std::memory_order::acquire);
+    }
+
+    Meta next_msg() {
+        Header header{};
+
+        while (true) {
+            memcpy(&header,ptr(read_t),HEADER_SIZE);
+            // 先检查是否padding
+            if (header.getType() == HeaderType::padding) {
+                read_t = 0;
+                continue;
+            }
+
+            // 前进
+            if (read_t != write_t) {
+                auto res = Meta{ptr(read_t),ptr(read_t+HEADER_SIZE),header.getLength()-HEADER_SIZE};
+                read_t += header.getLength();
+                return res;
+            }
+
+            return Meta{nullptr,nullptr,0u};
+        }
+
+    }
+
+    void commit_read() {
+        read_pos.store(read_t,std::memory_order_relaxed);
+    }
+
+
+    char* ptr(size_t len) {
+        return buffer+len;
+    }
+
+    static constexpr size_t HEADER_SIZE = sizeof(Header);
+
+    size_t read_t; // 读者 批量处理用的
+    // 原子变量的缓存 生产者用，消费者不能用
+    size_t write_t{0};
+    size_t read_cache{0};
+    // read==write 说明读完了，全可写
+    alignas(64) std::atomic<size_t> write_pos{0};  // 当前该读哪里了
+    alignas(64) std::atomic<size_t> read_pos{0};   // 当前该写哪里了
+    static constexpr size_t capacity = 1 << N;
+    char* buffer = new char[capacity + 100]; // 预留空间存临界哨兵
+};
+
+
+
 
 template<size_t N=M>
 class GlogalQueue {
