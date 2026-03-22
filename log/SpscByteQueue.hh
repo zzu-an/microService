@@ -175,12 +175,12 @@ public:
                 continue;
             }
 
-
+            // NOTE:不丢日志 阻塞写入
             read_cache = read_pos.load(std::memory_order::relaxed);
-            // std::this_thread::yield();  // ⭐关键
             continue;
 
-
+            // TODO:阻塞退避算法
+            // NOTE:丢日志做法
             if (!upt_flag) {
                 read_cache = read_pos.load(std::memory_order::relaxed);
                 upt_flag = true;

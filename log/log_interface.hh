@@ -161,22 +161,24 @@ inline constexpr const char* get_filename(const char* path) {
 // std::cout<<fmt <<' '<< level_log << " "<<now << " "<<thread_id << " "<< file <<" "<< line<<" " << func <<std::endl;
 
 
-// #define LOG_DEBUG(...) \
-// 	LOG_impl(DEBUG,get_filename(__FILE__),__LINE__,__FUNCTION__,##__VA_ARGS__)
-//
-// #define LOG_TRACE(...) \
-// 	LOG_impl(TRACE,get_filename(__FILE__),__LINE__,__FUNCTION__,##__VA_ARGS__)
-//
-// #define LOG_INFO(...) \
-// 	LOG_impl(INFO,get_filename(__FILE__),__LINE__,__FUNCTION__,##__VA_ARGS__)
-//
+#define LOG_DEBUG(...) \
+	LOG_impl(DEBUG,get_filename(__FILE__),__LINE__,__FUNCTION__,##__VA_ARGS__)
+
+#define LOG_TRACE(...) \
+	LOG_impl(TRACE,get_filename(__FILE__),__LINE__,__FUNCTION__,##__VA_ARGS__)
+
+#define LOG_INFO(...) \
+	LOG_impl(INFO,get_filename(__FILE__),__LINE__,__FUNCTION__,##__VA_ARGS__)
+
 #define LOG_WARN(...) \
 	LOG_impl(WARN,get_filename(__FILE__),__LINE__,__FUNCTION__,##__VA_ARGS__)
-//
-// #define LOG_ERROR(...) \
-// 	LOG_impl(ERROR,get_filename(__FILE__),__LINE__,__FUNCTION__,##__VA_ARGS__)
-//
-// #define LOG_FATAL(...) \
-// 	LOG_impl(FATAL,get_filename(__FILE__),__LINE__,__FUNCTION__,##__VA_ARGS__)
+#define LOG_ERROR(...) \
+	LOG_impl(ERROR,get_filename(__FILE__),__LINE__,__FUNCTION__,##__VA_ARGS__)
+
+#define LOG_FATAL(...) \
+	LOG_impl(FATAL,get_filename(__FILE__),__LINE__,__FUNCTION__,##__VA_ARGS__)
+
+#define LOG(...) \
+LOG_INFO(FATAL,get_filename(__FILE__),__LINE__,__FUNCTION__,##__VA_ARGS__)
 
 

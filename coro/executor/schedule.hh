@@ -26,13 +26,13 @@ struct scheduler_t {
 private:
 	void spawn_concurrent(std::coroutine_handle<> handle) {
 		if (handle && !handle.done()) {
-			LOG<<"[多线程]加入句柄"<<handle.address() << "在调度器中";
+			SLOG<<"[多线程]加入句柄"<<handle.address() << "在调度器中";
 			concurrent_queue_.push(handle);
 		}
 	}
 	void spawn_exclusive(std::coroutine_handle<> handle) {
 		if (handle && !handle.done()) {
-			LOG<<"[单线程]加入句柄"<<handle.address() << "在调度器中";
+			SLOG<<"[单线程]加入句柄"<<handle.address() << "在调度器中";
 			queue_.push(handle);
 		}
 	}
@@ -51,7 +51,7 @@ public:
 
 	void flush() {
 		concurrent_queue_.drain_all([this](std::coroutine_handle<> h) {
-			LOG<<"当前加入的句柄是:"<<h.address();
+			SLOG<<"当前加入的句柄是:"<<h.address();
 			queue_.push(h);
 		});
 	}
@@ -60,7 +60,7 @@ public:
 		flush();
 		while (!queue_.empty()) {
 			auto handle = queue_.front();
-			LOG<<"当前的队列大小:"<<queue_.size()<<", 当前需要恢复的handle是:"<<handle.address();
+			SLOG<<"当前的队列大小:"<<queue_.size()<<", 当前需要恢复的handle是:"<<handle.address();
 			queue_.pop();
 			if (handle && !handle.done()) {
 				handle.resume();

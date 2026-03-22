@@ -28,33 +28,21 @@ public:
 
     static void pop(SpscByteQueue<>* q,std::function<void(const char*,uint32_t)>f) {
         q->apply_read();
-        // std::cout<<"apply_read" <<std::endl;
         int count = 0;
         while (true) {
             auto msg = q->next_msg();
             auto ptr = msg.data();
-            // LOG<< "count:" <<count++;
-            // if (count++>10) {
-            //     break;
-            // }
             if (!ptr)break;
             auto len = msg.size();
             f(ptr,len);
         }
-        // std::cout<<"commit_read" <<std::endl;
         q->commit_read();
     }
 
     static void consume_log(const char* ptr,uint32_t len) {
         int i = 0;
-
-        // while (i<len) {
-        //     std::cout<< int(ptr[i++]) <<" ";
-        // }
-        // std::cout<<""<<std::endl;
-
         ByteMeta meta(const_cast<char*>(ptr),const_cast<char*>(ptr),len);
         auto buf = Serializer::deserialize(meta);
-        LOG<<std::string(buf.data(),buf.size())<<std::endl;
+        std::cout<<std::string(buf.data(),buf.size())<<"\n";
     }
 };

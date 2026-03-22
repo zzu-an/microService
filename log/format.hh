@@ -59,12 +59,10 @@ struct formatter<format_prefix> {
     template <typename FormatContext>
     auto format(const format_prefix& p, FormatContext& ctx) const{
         // 时间格式化
-        TimeFmt t = GetCurrentTimeFmt(static_cast<std::time_t>(p.now));
-        char buf[20];
-        snprintf(buf, sizeof(buf), "%02d-%02d-%02d %02d:%02d:%02d",
-            t.year % 100, t.month, t.day, t.hour, t.minute, t.second);
+        TimeFmt t = GetTimeFmtFromMs(static_cast<std::time_t>(p.now));
+        auto now = std::string(t);
         // return format_to(ctx.out(), "[{}][{}][{}:{}][{}]", buf, p.thread_id, p.file_name, p.line, p.func_name);
-        return format_to(ctx.out(), "[{}]",  p.thread_id);
+        return format_to(ctx.out(), "[{}][{}][t_id={}][ {}:{} {}] ", now,int_convert_LogLevel(p.level_log), p.thread_id,p.file_name,p.line,p.func_name);
     }
 };
 

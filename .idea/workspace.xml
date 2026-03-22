@@ -36,29 +36,17 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="优化判断">
-      <change afterPath="$PROJECT_DIR$/log/LogCfg.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/log/argtype.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/log/byteSerialize.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/util/func_stack.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.clion.source.upload.marker" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/deployment.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/deployment.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="日志目前顺序性 与 正确性已经验证 还需要一点封装">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Business/atomTest.hh" beforeDir="false" afterPath="$PROJECT_DIR$/Business/atomTest.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/coro/executor/schedule.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/executor/schedule.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/coro/future/future.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/future/future.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/LogCfg.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/LogCfg.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/SpscByteQueue.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/SpscByteQueue.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/format.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/format.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/log_consumer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_consumer.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/log_interface.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_interface.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/log_producer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_producer.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/log_single_thread.h" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_single_thread.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/mpsc_queue.hh" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/ring_buffer.hh" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.cc" beforeDir="false" afterPath="$PROJECT_DIR$/main.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/log.cc" beforeDir="false" afterPath="$PROJECT_DIR$/test/log.cc" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/timer/time_util.hh" beforeDir="false" afterPath="$PROJECT_DIR$/timer/time_util.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/util/thread_impl.hh" beforeDir="false" afterPath="$PROJECT_DIR$/util/thread_impl.hh" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -314,7 +302,7 @@
       <workItem from="1773969401242" duration="5767000" />
       <workItem from="1773993961176" duration="12103000" />
       <workItem from="1774078808617" duration="2692000" />
-      <workItem from="1774081523004" duration="39877000" />
+      <workItem from="1774081523004" duration="43541000" />
     </task>
     <task id="LOCAL-00001" summary="协程池 内存池 业务路由注册 OK">
       <option name="closed" value="true" />
@@ -340,7 +328,15 @@
       <option name="project" value="LOCAL" />
       <updated>1773998681207</updated>
     </task>
-    <option name="localTasksCounter" value="4" />
+    <task id="LOCAL-00004" summary="日志目前顺序性 与 正确性已经验证 还需要一点封装">
+      <option name="closed" value="true" />
+      <created>1774179885697</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1774179885697</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -378,6 +374,7 @@
     <MESSAGE value="协程池 内存池 业务路由注册 OK" />
     <MESSAGE value="日志报错0.1版本 用不了" />
     <MESSAGE value="优化判断" />
-    <option name="LAST_COMMIT_MESSAGE" value="优化判断" />
+    <MESSAGE value="日志目前顺序性 与 正确性已经验证 还需要一点封装" />
+    <option name="LAST_COMMIT_MESSAGE" value="日志目前顺序性 与 正确性已经验证 还需要一点封装" />
   </component>
 </project>

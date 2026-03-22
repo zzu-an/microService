@@ -7,6 +7,8 @@ desc: 关于时间的模块
 #include <ctime>
 #include <sstream>
 #include <string>
+#include <iomanip>
+
 struct TimeFmt{
     uint16_t year;
     uint8_t month;
@@ -14,15 +16,17 @@ struct TimeFmt{
     uint8_t hour;
     uint8_t minute;
     uint8_t second;
+    uint16_t millisecond;
 
     explicit operator std::string() const{
         std::ostringstream oss;
-        oss<<std::to_string(year)<<"-"
-        <<std::to_string(month)<<"-"
-        <<std::to_string(day)<<" "
-        <<std::to_string(hour)<<":"
-        <<std::to_string(minute)<<":"
-        <<std::to_string(second);
+        oss << year << "-"
+            << std::setw(2) << std::setfill('0') << static_cast<int>(month) << "-"
+            << std::setw(2) << std::setfill('0') << static_cast<int>(day) << " "
+            << std::setw(2) << std::setfill('0') << static_cast<int>(hour) << ":"
+            << std::setw(2) << std::setfill('0') << static_cast<int>(minute) << ":"
+            << std::setw(2) << std::setfill('0') << static_cast<int>(second) << "."
+            << std::setw(3) << std::setfill('0') << millisecond;
         return oss.str();
     }
 };
@@ -31,9 +35,32 @@ inline std::time_t GetCurrentTime(){
     return std::time(nullptr);
 }
 
-inline TimeFmt GetCurrentTimeFmt(std::time_t timer){
+inline TimeFmt GetTimeFmtFromMs(uint64_t ms) {
+    TimeFmt t;
+    std::time_t seconds = static_cast<std::time_t>(ms / 1000);
+    // 转换为中国时间 (UTC+8)
+    seconds += 8 * 3600;
+    t.millisecond = static_cast<uint16_t>(ms % 1000);
+
+    tm tm_time;
+    gmtime_r(&seconds, &tm_time);
+
+    t.year   = static_cast<uint16_t>(tm_time.tm_year + 1900);
+    t.month  = static_cast<uint8_t>(tm_time.tm_mon + 1);
+    t.day    = static_cast<uint8_t>(tm_time.tm_mday);
+    t.hour   = static_cast<uint8_t>(tm_time.tm_hour);
+    t.minute = static_cast<uint8_t>(tm_time.tm_min);
+    t.second = static_cast<uint8_t>(tm_time.tm_sec);
+
+    return t;
+}
+
+inline TimeFmt GetTimeFmtFromSecond(std::time_t timer){
+    // 转换为中国时间 (UTC+8)
+    timer += 8 * 3600;
     tm tm_time;  
-    localtime_r(&timer, &tm_time);
+    gmtime_r(&timer, &tm_time);
+    
     TimeFmt t;
     t.year   = static_cast<uint16_t>(tm_time.tm_year+1900);
     t.month  = static_cast<uint8_t>(tm_time.tm_mon + 1);

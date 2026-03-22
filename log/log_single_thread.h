@@ -84,6 +84,6 @@ inline std::string getFileName(std::string_view path) {
 }
 // #define LOG_IMPL(level) LoggerSingle(level, __FILE__, __FUNCTION__, __LINE__)
 
-#define LOG_IMPL(level) LoggerSingle(level, getFileName(__FILE__), __FUNCTION__, __LINE__)
-#define LOG_DEBUG LOG_IMPL(LogLevel::DEBUG)
-#define LOG LOG_IMPL(LogLevel::INFO)
+#define SLOG_IMPL(level) LoggerSingle(level, getFileName(__FILE__), __FUNCTION__, __LINE__)
+#define SLOG_DEBUG SLOG_IMPL(LogLevel::DEBUG)
+#define SLOG SLOG_IMPL(LogLevel::INFO)

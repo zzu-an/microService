@@ -29,7 +29,7 @@ struct future_t {
 		std::suspend_always initial_suspend() noexcept{return {};}
 
 		std::suspend_always final_suspend()noexcept {
-			LOG<<"开始final_suspend";
+			SLOG<<"开始final_suspend";
 			completed = true;
 
 			// 这里只是加入 但是没有立即执行 他通过调用前后顺序模拟了join的操作
@@ -46,7 +46,7 @@ struct future_t {
 		// std::optional<T>
 		// void return_value(long x) {throw std::runtime_error("没有实现");} // 用一个变量储存
 		void unhandled_exception() {
-			LOG<<"发生异常了";
+			SLOG<<"发生异常了";
 			exception = std::current_exception();
 		}
 
@@ -69,7 +69,7 @@ struct future_t {
 		// 如果promise不存在 直接就绪 不阻塞
 		bool await_ready() const noexcept {
 			if (coro->handle)
-				LOG<<"当前协程是否完成:"<<coro->handle.done() <<"  "<< coro->handle.promise().completed;
+				SLOG<<"当前协程是否完成:"<<coro->handle.done() <<"  "<< coro->handle.promise().completed;
 			return !coro->handle || coro->handle.done() || coro->handle.promise().completed;
 		}
 
@@ -78,7 +78,7 @@ struct future_t {
 
 
 			if (coro->handle && !coro->handle.promise().completed) {
-				LOG<<"加入句柄"<<handle.address() << "在"<<coro->handle.address()<<"句柄的协程帧中";
+				SLOG<<"加入句柄"<<handle.address() << "在"<<coro->handle.address()<<"句柄的协程帧中";
 				coro->handle.promise().join_awaiters.push(handle);
 			}
 
@@ -105,7 +105,7 @@ struct future_t {
 
 	~future_t() {
 		if (handle) {
-			LOG<<"future被释放了";
+			SLOG<<"future被释放了";
 			handle.destroy();
 		}
 	}
