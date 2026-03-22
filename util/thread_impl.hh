@@ -30,3 +30,5 @@ inline uint64_t get_os_thread_id() {
 	return static_cast<uint64_t>(std::hash<std::thread::id>{}(std::this_thread::get_id()));
 #endif
 }
+
+inline thread_local uint64_t __thread_id__ = get_os_thread_id();

@@ -5,6 +5,12 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # 必须放在前面
 
 
+## Debug 信息
+#set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
+#
+## 导出符号（关键！）
+#set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -rdynamic")
+
 #set(CMAKE_C_COMPILER /opt/homebrew/opt/llvm/bin/clang)
 #set(CMAKE_CXX_COMPILER /opt/homebrew/opt/llvm/bin/clang++)
 #execute_process(
@@ -125,6 +131,13 @@ add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var}
         routes/routes.hh
         ${GENERATED_SRC}
         util/file.hh
+        log/log_producer.hh
+        log/log_consumer.hh
+        log/byteSerialize.hh
+        log/argtype.hh
+        log/SpscByteQueue.hh
+        log/LogCfg.hh
+        util/func_stack.hh
 )
 
 add_dependencies(microservices run_codegen)
@@ -144,20 +157,21 @@ add_executable(microtest ${util_var} ${log_var} ${coro_var}
 #        test/lock_free_queue.cc
         test/thread_transfer.cc
         test/routes_reg.cc
+        test/log.cc
 )
-target_link_libraries(microtest GTest::gtest GTest::gtest_main pthread)
+target_link_libraries(microtest PRIVATE GTest::gtest GTest::gtest_main pthread fmt::fmt)
 
 target_include_directories(microtest PRIVATE ${CMAKE_SOURCE_DIR})
 target_include_directories(microservices PRIVATE ${CMAKE_SOURCE_DIR} ${util_var})
 
 add_subdirectory(third/fmt)
+
 target_link_libraries(microservices PRIVATE fmt::fmt)
+target_link_libraries(microtest PRIVATE fmt::fmt)
 
-
-
-add_executable(claude_pool claude/pool/memory_pool.hh
-        claude/pool/slice_bufer.hh
-        claude/pool/slice_chance.hh
-        claude/pool/spsc_queue.hh
-        claude/pool/example.cpp)
-target_include_directories(claude_pool PRIVATE ${CMAKE_SOURCE_DIR}/claude/pool)
+#add_executable(claude_pool claude/pool/memory_pool.hh
+#        claude/pool/slice_bufer.hh
+#        claude/pool/slice_chance.hh
+#        claude/pool/spsc_queue.hh
+#        claude/pool/example.cpp)
+#target_include_directories(claude_pool PRIVATE ${CMAKE_SOURCE_DIR}/claude/pool)

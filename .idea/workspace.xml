@@ -19,7 +19,6 @@
     <generated>
       <config projectName="microservices" targetName="intrinsics_gen" />
       <config projectName="microservices" targetName="vt_gen" />
-      <config projectName="microservices" targetName="claude_pool" />
       <config projectName="microservices" targetName="fmt" />
       <config projectName="microservices" targetName="microservices" />
       <config projectName="microservices" targetName="omp_gen" />
@@ -37,60 +36,28 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="协程池 内存池 业务路由注册 OK">
-      <change afterPath="$PROJECT_DIR$/.clion.source.upload.marker" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/deployment.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/dictionaries/project.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/other.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Business/atomDefine.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Business/atomRRR.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Business/atomTest.cc" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Business/atomTest.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Business/atomrrr.cc" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/build/CMakeLists.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/build/codegen_service.cc" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/routes/routes.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/routes_reg.cc" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/util/file.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/editor.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/editor.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Business/atomBase.hh" beforeDir="false" afterPath="$PROJECT_DIR$/Business/atomBase.hh" afterDir="false" />
+    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="优化判断">
+      <change afterPath="$PROJECT_DIR$/log/LogCfg.hh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/argtype.hh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/log/byteSerialize.hh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/util/func_stack.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.clion.source.upload.marker" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/deployment.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/deployment.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Business/atomTest.hh" beforeDir="false" afterPath="$PROJECT_DIR$/Business/atomTest.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/claude/pool/example.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/claude/pool/example.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/claude/pool/memory_pool.hh" beforeDir="false" afterPath="$PROJECT_DIR$/claude/pool/memory_pool.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/claude/pool/slice_bufer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/claude/pool/slice_bufer.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/claude/pool/slice_chance.hh" beforeDir="false" afterPath="$PROJECT_DIR$/claude/pool/slice_chance.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/claude/pool/spsc_queue.hh" beforeDir="false" afterPath="$PROJECT_DIR$/claude/pool/spsc_queue.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coro/executor/schedule.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/executor/schedule.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coro/future/channel.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/future/channel.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coro/future/future.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/future/future.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coro/future/guard.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/future/guard.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coro/readme.md" beforeDir="false" afterPath="$PROJECT_DIR$/coro/readme.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coro/sync/latch.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/sync/latch.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/event/epoll.hh" beforeDir="false" afterPath="$PROJECT_DIR$/event/epoll.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/SpscByteQueue.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/SpscByteQueue.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/format.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/format.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/log.md" beforeDir="false" afterPath="$PROJECT_DIR$/log/log.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/log_consumer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_consumer.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/log_interface.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_interface.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/log_producer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_producer.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/log_single_thread.h" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_single_thread.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/logger.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/logger.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/mpsc_queue.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/mpsc_queue.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/ring_buffer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/ring_buffer.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/logger.hh" beforeDir="false" afterPath="$PROJECT_DIR$/logger.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/mpsc_queue.hh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/ring_buffer.hh" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/main.cc" beforeDir="false" afterPath="$PROJECT_DIR$/main.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pool/memory/memory_pool.hh" beforeDir="false" afterPath="$PROJECT_DIR$/pool/memory/memory_pool.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pool/memory/object_pool.hh" beforeDir="false" afterPath="$PROJECT_DIR$/pool/memory/object_pool.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pool/memory/slab_tier.hh" beforeDir="false" afterPath="$PROJECT_DIR$/pool/memory/slab_tier.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pool/memory/slice.hh" beforeDir="false" afterPath="$PROJECT_DIR$/pool/memory/slice.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/readme.md" beforeDir="false" afterPath="$PROJECT_DIR$/readme.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/service/task.hh" beforeDir="false" afterPath="$PROJECT_DIR$/service/task.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/socket/channel.md" beforeDir="false" afterPath="$PROJECT_DIR$/socket/channel.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/coro_test.cc" beforeDir="false" afterPath="$PROJECT_DIR$/test/coro_test.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/lock_free_queue.cc" beforeDir="false" afterPath="$PROJECT_DIR$/test/lock_free_queue.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/thread_impl.hh" beforeDir="false" afterPath="$PROJECT_DIR$/test/thread_impl.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/thread_transfer.cc" beforeDir="false" afterPath="$PROJECT_DIR$/test/thread_transfer.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/log.cc" beforeDir="false" afterPath="$PROJECT_DIR$/test/log.cc" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/timer/time_util.hh" beforeDir="false" afterPath="$PROJECT_DIR$/timer/time_util.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/timer/timer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/timer/timer.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/util/lock_free_queue.hh" beforeDir="false" afterPath="$PROJECT_DIR$/util/lock_free_queue.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/util/thread_impl.hh" beforeDir="false" afterPath="$PROJECT_DIR$/util/thread_impl.hh" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -105,21 +72,42 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
-  "lastFilter": {
-    "state": "OPEN",
-    "assignee": "zzu-an"
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;zzu-an&quot;
   }
-}]]></component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/zzu-an/microService.git",
-    "accountId": "55373af9-c922-4651-a196-98b6fb2a50fe"
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/zzu-an/microService.git&quot;,
+    &quot;accountId&quot;: &quot;55373af9-c922-4651-a196-98b6fb2a50fe&quot;
   }
-}]]></component>
+}</component>
   <component name="HighlightingSettingsPerFile">
+    <setting file="file://$PROJECT_DIR$/Business/atomBase.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Business/atomDefine.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Business/atomRRR.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Business/atomTest.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/coro/executor/schedule.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/log/LogCfg.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/log/SpscByteQueue.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/log/argtype.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/log/byteSerialize.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/log/format.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/log/log_consumer.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/log/log_interface.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/log/log_producer.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/log/log_single_thread.h" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/routes/routes.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/service/task.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/socket/channel.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/socket/sock.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/test/coro_test.cc" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/timer/time_util.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/util/file.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/util/lock_free_queue.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/util/thread_impl.hh" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="MacroExpansionManager">
     <option name="directoryName" value="KGFHcdwt" />
@@ -143,22 +131,33 @@
     "CMake 应用程序.microservices.executor": "Run",
     "Google Test.A.B.executor": "Run",
     "Google Test.A1.B.executor": "Run",
+    "Google Test.LOG.Produce_Consume.executor": "Run",
+    "Google Test.LOGFMT.HASH.executor": "Run",
+    "Google Test.LOGFMT.KeyPair.executor": "Run",
+    "Google Test.LOGTest.ProduceConsume.executor": "Run",
+    "Google Test.LogArgType.serialize.executor": "Run",
+    "Google Test.Log_define.log_debug.executor": "Run",
+    "Google Test.LoggerSingle(LogLevel::INFO, getFileName(\"log.cc\"), __FUNCTION__, 59).Produce_Consume.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.RadMigrateCodeStyle": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.readMode.enableVisualFormatting": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "RunOnceActivity.west.config.association.type.startup.service": "true",
+    "ShowUsagesActions.previewPropertyKey": "true",
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
-    "git-widget-placeholder": "正在变基 main",
+    "git-widget-placeholder": "main",
     "last_opened_file_path": "/Volumes/mac_T7/worksp/micro-service/build",
     "nodejs_package_manager_path": "npm",
     "org.rust.first.attach.projects": "true",
-    "settings.editor.selected.configurable": "CPPToolchains",
-    "vue.rearranger.settings.migration": "true"
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "vue.rearranger.settings.migration": "true",
+    "核心转储调试.core.microservices.181756.executor": "Debug",
+    "核心转储调试.core.microservices.182639.executor": "Debug"
   }
 }]]></component>
   <component name="RecentsManager">
@@ -177,13 +176,31 @@
         <option name="CLION.EXTERNAL.BUILD" enabled="true" />
       </method>
     </configuration>
-    <configuration name="A1.B" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="A1" TEST_METHOD="B" TEST_MODE="SUITE_TEST">
+    <configuration name="LOGFMT.HASH" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="LOGFMT" TEST_METHOD="HASH" TEST_MODE="SUITE_TEST">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
       </method>
     </configuration>
-    <configuration name="A.B" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="A" TEST_METHOD="B" TEST_MODE="SUITE_TEST">
+    <configuration name="LOGFMT.KeyPair" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="LOGFMT" TEST_METHOD="KeyPair" TEST_MODE="SUITE_TEST">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+        <option name="BeforeTestRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="LOGTest.ProduceConsume" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="LOGTest" TEST_METHOD="ProduceConsume" TEST_MODE="SUITE_TEST">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+        <option name="BeforeTestRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="Log_define.log_debug" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="Log_define" TEST_METHOD="log_debug" TEST_MODE="SUITE_TEST">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+        <option name="BeforeTestRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="LoggerSingle(LogLevel::INFO, getFileName(&quot;log.cc&quot;), __FUNCTION__, 59).Produce_Consume" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_METHOD="Produce_Consume" TEST_MODE="SUITE_TEST">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
@@ -201,11 +218,6 @@
       </method>
     </configuration>
     <configuration name="clang-tablegen-targets" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="clang-tablegen-targets" CONFIG_NAME="Debug-vm">
-      <method v="2">
-        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="claude_pool" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="claude_pool" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="claude_pool">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
@@ -253,7 +265,6 @@
     <list>
       <item itemvalue="CMake 应用程序.acc_gen" />
       <item itemvalue="CMake 应用程序.clang-tablegen-targets" />
-      <item itemvalue="CMake 应用程序.claude_pool" />
       <item itemvalue="CMake 应用程序.codegen_service" />
       <item itemvalue="CMake 应用程序.fmt" />
       <item itemvalue="CMake 应用程序.intrinsics_gen" />
@@ -263,13 +274,19 @@
       <item itemvalue="CMake 应用程序.target_parser_gen" />
       <item itemvalue="CMake 应用程序.vt_gen" />
       <item itemvalue="Google Test.microtest" />
-      <item itemvalue="Google Test.A1.B" />
-      <item itemvalue="Google Test.A.B" />
+      <item itemvalue="Google Test.LOGFMT.HASH" />
+      <item itemvalue="Google Test.LOGFMT.KeyPair" />
+      <item itemvalue="Google Test.Log_define.log_debug" />
+      <item itemvalue="Google Test.LOGTest.ProduceConsume" />
+      <item itemvalue="Google Test.LoggerSingle(LogLevel::INFO, getFileName(&quot;log.cc&quot;), __FUNCTION__, 59).Produce_Consume" />
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Google Test.A1.B" />
-        <item itemvalue="Google Test.A.B" />
+        <item itemvalue="Google Test.Log_define.log_debug" />
+        <item itemvalue="Google Test.LOGFMT.KeyPair" />
+        <item itemvalue="Google Test.LOGFMT.HASH" />
+        <item itemvalue="Google Test.LOGTest.ProduceConsume" />
+        <item itemvalue="Google Test.LoggerSingle(LogLevel::INFO, getFileName(&quot;log.cc&quot;), __FUNCTION__, 59).Produce_Consume" />
       </list>
     </recent_temporary>
   </component>
@@ -287,6 +304,17 @@
       <workItem from="1773364980681" duration="21055000" />
       <workItem from="1773463993006" duration="192000" />
       <workItem from="1773464193611" duration="15171000" />
+      <workItem from="1773649001053" duration="3752000" />
+      <workItem from="1773750745937" duration="1788000" />
+      <workItem from="1773796736927" duration="30816000" />
+      <workItem from="1773837547298" duration="4326000" />
+      <workItem from="1773883407245" duration="699000" />
+      <workItem from="1773889267038" duration="8995000" />
+      <workItem from="1773915195291" duration="1072000" />
+      <workItem from="1773969401242" duration="5767000" />
+      <workItem from="1773993961176" duration="12103000" />
+      <workItem from="1774078808617" duration="2692000" />
+      <workItem from="1774081523004" duration="39877000" />
     </task>
     <task id="LOCAL-00001" summary="协程池 内存池 业务路由注册 OK">
       <option name="closed" value="true" />
@@ -296,7 +324,23 @@
       <option name="project" value="LOCAL" />
       <updated>1773479905699</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="日志报错0.1版本 用不了">
+      <option name="closed" value="true" />
+      <created>1773822752613</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1773822752613</updated>
+    </task>
+    <task id="LOCAL-00003" summary="优化判断">
+      <option name="closed" value="true" />
+      <created>1773998681207</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1773998681207</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -332,6 +376,8 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="协程池 内存池 业务路由注册 OK" />
-    <option name="LAST_COMMIT_MESSAGE" value="协程池 内存池 业务路由注册 OK" />
+    <MESSAGE value="日志报错0.1版本 用不了" />
+    <MESSAGE value="优化判断" />
+    <option name="LAST_COMMIT_MESSAGE" value="优化判断" />
   </component>
 </project>

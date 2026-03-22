@@ -19,44 +19,74 @@
 
 #include "log_single_thread.h"
 
+
 enum class HeaderType : uint8_t {
     data=0,
     padding=1 // padding目前就是换行用的
 };
 
 struct Header {
-    uint32_t header_type:1;
-    uint32_t length:31;
+private:
+    uint32_t raw_{0};
 
-    Header()=default;
-    Header(HeaderType type,size_t len) {
-        header_type = static_cast<uint32_t>(type);
-        length = len & 0x7FFFFFFF;
+    static constexpr uint32_t TYPE_SHIFT = 31;
+    static constexpr uint32_t TYPE_MASK  = 0x80000000;
+    static constexpr uint32_t LEN_MASK   = 0x7FFFFFFF;
+
+public:
+    Header() = default;
+
+    Header(HeaderType type, uint32_t len) {
+        set(type, len);
     }
 
-    Header(HeaderType type,uint32_t len) {
-        header_type = static_cast<uint32_t>(type);
-        length = len & 0x7FFFFFFF;
-    }
+    explicit Header(uint32_t raw) : raw_(raw) {}
 
-    Header(uint32_t raw) {
-        header_type = (raw >> 31) & 1;
-        length = raw & 0x7FFFFFFF;
+    // ======================
+    // 核心接口
+    // ======================
+
+    void set(HeaderType type, uint32_t len) {
+        raw_ = (static_cast<uint32_t>(type) << TYPE_SHIFT)
+             | (len & LEN_MASK);
     }
 
     [[nodiscard]] uint32_t toRaw() const {
-        return (header_type << 31) | length;
+        return raw_;
     }
 
-
-    HeaderType getType() const {
-        return static_cast<HeaderType>(header_type);
+    [[nodiscard]] HeaderType getType() const {
+        return static_cast<HeaderType>((raw_ & TYPE_MASK) >> TYPE_SHIFT);
     }
 
-    uint32_t getLength() const {
-        return length;
+    [[nodiscard]] uint32_t getLength() const {
+        return raw_ & LEN_MASK;
     }
 
+    // ======================
+    // 便捷接口（推荐加）
+    // ======================
+
+    [[nodiscard]] bool isPadding() const {
+        return getType() == HeaderType::padding;
+    }
+
+    [[nodiscard]] bool isData() const {
+        return getType() == HeaderType::data;
+    }
+
+    // ======================
+    // 静态工具函数（很实用）
+    // ======================
+
+    static uint32_t encode(HeaderType type, uint32_t len) {
+        return (static_cast<uint32_t>(type) << TYPE_SHIFT)
+             | (len & LEN_MASK);
+    }
+
+    static Header decode(uint32_t raw) {
+        return Header(raw);
+    }
 };
 
 # define M 8
@@ -76,13 +106,15 @@ public:
 
         char* data(){return cur;}
         uint32_t size(){return len;}
+
     private:
         char* st;
         char* cur;
         uint32_t len;
         friend class SpscByteQueue;
-    };
 
+    };
+    uint64_t thread_id = __thread_id__;
     // 这里会申请出内存
     // 不要把 状态判断 与 逻辑流程 混合在一起
 
@@ -92,97 +124,143 @@ public:
         NO_SPACE    // 完全不够
     };
 
-    WriteState check_space(size_t write_t,
-        size_t read_cache,
-        size_t need,   // len + HEADER_SIZE
-        size_t capacity
-    ){
-        if (write_t + need > capacity) {
+    std::string to_str_state(WriteState s) {
+        if (s == WriteState::OK)return "OK";
+        if (s == WriteState::NEED_WRAP) return "WRAP";
+        return "NO_SPACE";
+    }
 
+    WriteState check_space(size_t write_cursor,
+        size_t read_cursor,
+        size_t need,   // len + HEADER_SIZE
+        size_t cap
+    ){
+        if (write_cursor + need <= cap) {
+            // 不用换行
+            if (write_cursor >= read_cursor || write_cursor + need < read_cursor) {
+                // 写指针在前面或者是 写指针不会超过读指针
+                return WriteState::OK;
+            }
+        }else {
+            // 换行
+            if (write_cursor >= read_cursor && need < read_cursor) {
+                // 写指针 本来
+                return WriteState::NEED_WRAP;
+            }
         }
+        return WriteState::NO_SPACE;
     }
 
     Meta apply_write(uint32_t len) {
         bool upt_flag = false;
+        size_t need = len + HEADER_SIZE;
         while (true) {
-            if (write_t + len + HEADER_SIZE>capacity) { // 可以等于
-                // 换行
-                if (write_t >= read_cache && len + HEADER_SIZE < read_cache) {
-                    // 有效换行
-                    auto header = Header(HeaderType::padding,0u);
-                    memcpy(ptr(write_t),&header,HEADER_SIZE);// 不用担心不够储存
-                    LOG<<"换行" << write_t << " " <<len << " " <<HEADER_SIZE << " " <<capacity;
-                    write_t = 0;
-                    continue;
-                }
-            }else {
+            auto state = check_space(write_t, read_cache, need, capacity);
+            // LOG << "state:" << to_str_state(state) <<" " << write_t <<" " << read_cache;
+            if (state == WriteState::OK) {
 
-                if (write_t>=read_cache || write_t + len + HEADER_SIZE < read_cache) {
-                    // 不用换行 而且 读写间距正常
-                    write_t += len+HEADER_SIZE;
-                    auto meta = Meta{ptr(write_t),ptr(write_t),len+HEADER_SIZE};
-                    auto header = Header(HeaderType::data,len+HEADER_SIZE);
-                    append(meta,&header,HEADER_SIZE);
-                    LOG<<"新增成功";
-                    return meta;
-                }
-                // 不用换行 但是 读写间距不够
-                if (!upt_flag) {
-                    // 看看是不是read没有更新导致的
-                    read_cache = read_pos.load(std::memory_order::relaxed);
-                    upt_flag = true;
-                    LOG<<"更新read" << read_cache;
-                    continue;
-                }
+                auto meta = Meta{ptr(write_t), ptr(write_t), need};
+                Header header(HeaderType::data, need);
+
+                append(meta, &header, HEADER_SIZE);
+                write_t += need;
+                return meta;
             }
-            // read更新也不够
-            LOG<<"不够 太不够了";
-            return Meta{nullptr,nullptr,0};
+
+            if (state == WriteState::NEED_WRAP) {
+
+                Header header(HeaderType::padding, 0u);
+                memcpy(ptr(write_t), &header, HEADER_SIZE);
+                write_t = 0;
+                continue;
+            }
+
+
+            read_cache = read_pos.load(std::memory_order::relaxed);
+            // std::this_thread::yield();  // ⭐关键
+            continue;
+
+
+            if (!upt_flag) {
+                read_cache = read_pos.load(std::memory_order::relaxed);
+                upt_flag = true;
+                continue;
+            }
+            // LOG<<"NO_SPACE";
+            // exit(-1);
+            return Meta{nullptr, nullptr, 0};
         }
     }
 
     static void append(Meta& msg,const void* data,size_t len) {
-        if (msg.len>len) {
+
+        if (msg.len>=len) {
             memcpy(msg.cur,data,len);
             msg.cur +=len;
             msg.len-=len;
+
         }else {
+            assert(false && "内存计算有问题");
             memcpy(msg.cur,data,msg.len);
             msg.cur +=msg.len;
             msg.len = 0;
         }
     };
 
+    static const char* remove(Meta& msg,size_t len) {
+        auto* ptr = msg.data();
+        // std::cout<<msg.len <<"==="<<len <<std::endl;
+        if (msg.len>=len) {
+            msg.cur += len;
+            msg.len -= len;
+            return ptr;
+        }else {
+            throw std::runtime_error(std::to_string(msg.len) + " " +std::to_string(len) +  "内存计算有问题");
+            return nullptr;
+        }
+    }
+
     void commit_write() {
         write_pos.store(write_t,std::memory_order_release);
     }
 
     void apply_read() {
-        write_t = write_pos.load(std::memory_order::acquire);
+
+        assert(guard == 0xDEADBEEFCAFEBABE);
+        write_cache = write_pos.load(std::memory_order::acquire);
     }
 
     Meta next_msg() {
         Header header{};
 
         while (true) {
-            memcpy(&header,ptr(read_t),HEADER_SIZE);
-            // 先检查是否padding
-            if (header.getType() == HeaderType::padding) {
-                read_t = 0;
-                continue;
-            }
 
-            // 前进
-            if (read_t != write_t) {
+            // 先判断当前是否追上 然后再判断是不是数据Header
+            if (read_t != write_cache) {
+                memcpy(&header,ptr(read_t),HEADER_SIZE);
+                // LOG<< read_t <<" " << write_cache <<" " << (header.isPadding()?"padding":"data");
+                // 先检查是否padding
+                if (header.getType() == HeaderType::padding) {
+                    read_t = 0;
+                    continue;
+                }
+                assert(header.getLength() >= HEADER_SIZE);
                 auto res = Meta{ptr(read_t),ptr(read_t+HEADER_SIZE),header.getLength()-HEADER_SIZE};
                 read_t += header.getLength();
                 return res;
+            }else {
+                // LOG<< read_t <<" " << write_cache << " no_data...";
+                return Meta{nullptr,nullptr,0u};
             }
 
-            return Meta{nullptr,nullptr,0u};
+
         }
 
     }
+
+
+
+
 
     void commit_read() {
         read_pos.store(read_t,std::memory_order_relaxed);
@@ -196,10 +274,12 @@ public:
     static constexpr size_t HEADER_SIZE = sizeof(Header);
 
     size_t read_t; // 读者 批量处理用的
+    size_t write_cache;
     // 原子变量的缓存 生产者用，消费者不能用
     size_t write_t{0};
     size_t read_cache{0};
     // read==write 说明读完了，全可写
+    uint64_t guard = 0xDEADBEEFCAFEBABE;
     alignas(64) std::atomic<size_t> write_pos{0};  // 当前该读哪里了
     alignas(64) std::atomic<size_t> read_pos{0};   // 当前该写哪里了
     static constexpr size_t capacity = 1 << N;
@@ -213,9 +293,14 @@ template<size_t N=M>
 class GlogalQueue {
 public:
     static SpscByteQueue<N>* register_buffer() {
+        std::lock_guard lck(mtx);
         auto* t = new SpscByteQueue<N>();
         log_queue.push_back(t);
         return t;
+    }
+
+    static void sync_queue() {
+        std::lock_guard lck(mtx);
     }
 
     static GlogalQueue& instance() {
@@ -224,5 +309,7 @@ public:
     }
 
 public:
+    inline static std::mutex mtx;
+
     inline static std::vector<SpscByteQueue<N>*> log_queue;
 };

@@ -12,21 +12,13 @@
  *
  */
 #include "SpscByteQueue.hh"
+#include "byteSerialize.hh"
+
 class LoggerProducer {
 public:
     LoggerProducer() = default;
-
-    char* push(size_t len) {
-        return q->apply_write(len);
-    }
-    void commit() {
-        q->commit_write();
-    }
-
     SpscByteQueue<M>* q = GlogalQueue<M>::instance().register_buffer();
 };
 
 inline thread_local LoggerProducer producer;
-
-
 

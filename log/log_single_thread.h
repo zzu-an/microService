@@ -13,14 +13,14 @@
  *   - None
  ************************************************************************/
 #pragma once
+#include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
 
-enum class LogLevel {
-	DEBUG=0,
-	INFO=1
-};
+#include "LogCfg.hh"
+
+static std::ofstream log_file("/home/an/worksp/microservice/debug.log", std::ios::trunc);
 
 class LoggerSingle {
 public:
@@ -30,8 +30,8 @@ public:
 	int line_;
 	inline static LogLevel filter_level_= LogLevel::DEBUG;
 
-	// inline static std::ostream* out = &std::cout;
-	static std::ostream* out;
+	inline static std::ostream* out = &std::cout;
+	// static std::ostream* out;
 	std::ostringstream oss;
 
 	LoggerSingle(const LogLevel level, const std::string& file, const std::string& function, int line)

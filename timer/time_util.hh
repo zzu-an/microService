@@ -44,24 +44,60 @@ inline TimeFmt GetCurrentTimeFmt(std::time_t timer){
     return t;
 }
 
-inline auto GetChinaTime() {
-    // 1️⃣ 获取当前系统时间点（UTC）
-    auto now = std::chrono::time_point_cast<std::chrono::milliseconds>(
-                   std::chrono::system_clock::now());
 
-    // 2️⃣ 转成 time_t（秒级）
-    auto t = std::chrono::system_clock::to_time_t(now);
-
-    // 3️⃣ 获取毫秒
-    auto ms = now.time_since_epoch() % std::chrono::seconds(1);
-
-    // 4️⃣ 转成本地时间（这里手动加 8 小时转换中国时间）
-    std::tm tm_cn{};
-    gmtime_r(&t, &tm_cn);  // 获取 UTC
-    tm_cn.tm_hour += 8;     // 中国时区 +8
-    std::mktime(&tm_cn);    // 归一化（处理跨日）
-    return tm_cn;
-}
+//
+// inline auto GetChinaTime() {
+//     // 1️⃣ 获取当前系统时间点（UTC）
+//     auto now = std::chrono::time_point_cast<std::chrono::milliseconds>(
+//                    std::chrono::system_clock::now());
+//
+//     // 2️⃣ 转成 time_t（秒级）
+//     auto t = std::chrono::system_clock::to_time_t(now);
+//
+//     // 3️⃣ 获取毫秒
+//     auto ms = now.time_since_epoch() % std::chrono::seconds(1);
+//
+//     // 4️⃣ 转成本地时间（这里手动加 8 小时转换中国时间）
+//     std::tm tm_cn{};
+//     gmtime_r(&t, &tm_cn);  // 获取 UTC
+//     tm_cn.tm_hour += 8;     // 中国时区 +8
+//     std::mktime(&tm_cn);    // 归一化（处理跨日）
+//     return tm_cn;
+// }
 
 #define SLEEP_MS(duration) std::this_thread::sleep_for(std::chrono::milliseconds(duration));
+
+
+#include <atomic>
+#include <cstdint>
+
+inline static std::atomic<uint64_t> g_now_ms{0};
+#include <chrono>
+
+inline uint64_t now_ms_real() {
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(
+        system_clock::now().time_since_epoch()
+    ).count();
+}
+
+#include <thread>
+
+inline void start_time_updater() {
+    std::thread([] {
+        using clock = std::chrono::steady_clock;
+        auto next = clock::now();
+
+        while (true) {
+            g_now_ms.store(now_ms_real(), std::memory_order_relaxed);
+
+            next += std::chrono::milliseconds(1);
+            std::this_thread::sleep_until(next);
+        }
+    }).detach();
+}
+
+inline uint64_t now_ms() {
+    return g_now_ms.load(std::memory_order_relaxed);
+}
 

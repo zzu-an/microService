@@ -56,6 +56,7 @@ public:
     };
 
 private:
+    const char e[12] = "dwaf";
     const char* __prefix = "/ter";
 };
 
