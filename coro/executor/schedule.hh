@@ -84,6 +84,7 @@ public:
 
 	}
 	inline static thread_local uint64_t os_thread_id_ = get_os_thread_id();
+
 };
 
 // 自动加入调度器 然后被调度

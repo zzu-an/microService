@@ -18,10 +18,10 @@ using namespace coro;
 
 class Routes {
 public:
-    using MemFunc = future_t(*)(void*,TaskContext&,mem::Slice&&);
+    using MemFunc = future_t<void>(*)(void*,TaskContext&,mem::Slice&&);
 
-    template<typename T,future_t (T::*Func)(TaskContext& ctx,mem::Slice&& slice)>
-    static future_t invoke(void* obj,TaskContext& ctx,mem::Slice&& slice) {
+    template<typename T,future_t<void> (T::*Func)(TaskContext& ctx,mem::Slice&& slice)>
+    static future_t<void> invoke(void* obj,TaskContext& ctx,mem::Slice&& slice) {
         return (static_cast<T*>(obj)->*Func)(ctx,std::move(slice));
     }
 

@@ -56,7 +56,7 @@ aux_source_directory(util/ util_var)
 aux_source_directory(log/ log_var)
 aux_source_directory(timer/ timer_var)
 aux_source_directory(coro/ coro_var)
-
+aux_source_directory(socket/ socket_var)
 
 
 add_subdirectory(build)
@@ -106,7 +106,7 @@ file(GLOB GENERATED_SRC
         ${GENERATED_DIR}/*.cpp)
 
 
-add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var}
+add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socket_var}
         log/mpsc_queue.hh
         log/ring_buffer.hh
         log/format.hh
@@ -138,6 +138,17 @@ add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var}
         log/SpscByteQueue.hh
         log/LogCfg.hh
         util/func_stack.hh
+        event/server.hh
+        socket/channel.hh
+        socket/FdHandle.hh
+        socket/handler.hh
+        socket/handler.cc
+        socket/connection.hh
+        event/looper.hh
+        socket/notifier.hh
+        socket/notifier.cc
+        util/RWlock_cc.hh
+        util/RWlock.hh
 )
 
 add_dependencies(microservices run_codegen)
@@ -162,7 +173,7 @@ add_executable(microtest ${util_var} ${log_var} ${coro_var}
 target_link_libraries(microtest PRIVATE GTest::gtest GTest::gtest_main pthread fmt::fmt)
 
 target_include_directories(microtest PRIVATE ${CMAKE_SOURCE_DIR})
-target_include_directories(microservices PRIVATE ${CMAKE_SOURCE_DIR} ${util_var})
+target_include_directories(microservices PRIVATE ${CMAKE_SOURCE_DIR} ${util_var} ${socket_var})
 
 add_subdirectory(third/fmt)
 

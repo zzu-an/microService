@@ -9,6 +9,7 @@
 
 #include <string>
 
+#include "log_producer.hh"
 #include "log/format.hh"
 #include <unordered_map>
 #include <vector>

@@ -5,22 +5,14 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-// #include "../socket/channel.hh"
 
-
-struct TaskContext {
-    // Channel channel;
-    int fd;
+// 单次请求的上下文
+struct RequestContext {
+    std::uint64_t thread_id_;
+    int notify_fd_ {-1};
+    std::string service_name;
 };
 
-
-struct Task{
-    using Fn = void(*)(void*);
-    Fn fn;
-    void* arg;// unique_ptr
-
-    Task* next;
-};
 
 
 

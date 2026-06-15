@@ -5,6 +5,7 @@
   </component>
   <component name="BackendCodeEditorMiscSettings">
     <option name="/Default/Housekeeping/FeatureSuggestion/FeatureSuggestionManager/DisabledSuggesters/=SwitchToGoToActionSuggester/@EntryIndexedValue" value="true" type="bool" />
+    <option name="/Default/Housekeeping/OptionsDialog/SelectedPageId/@EntryValue" value="CppIncludesOrderOptions" type="string" />
   </component>
   <component name="CMakePresetLoader">{
   &quot;useNewFormat&quot;: true
@@ -36,17 +37,37 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="日志目前顺序性 与 正确性已经验证 还需要一点封装">
+    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="日志先这样吧">
+      <change afterPath="$PROJECT_DIR$/event/epoll.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/event/looper.hh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/socket/connection.hh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/socket/handler.cc" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/socket/handler.hh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/socket/notifier.cc" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/socket/notifier.hh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/util/RWlock.hh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/util/RWlock_cc.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/deployment.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/deployment.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/editor.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/editor.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Business/atomRRR.hh" beforeDir="false" afterPath="$PROJECT_DIR$/Business/atomRRR.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Business/atomTest.hh" beforeDir="false" afterPath="$PROJECT_DIR$/Business/atomTest.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/claude/pool/example.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/claude/pool/memory_pool.hh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/claude/pool/slice_bufer.hh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/claude/pool/slice_chance.hh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/claude/pool/spsc_queue.hh" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/coro/executor/schedule.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/executor/schedule.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/coro/future/future.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/future/future.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/LogCfg.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/LogCfg.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/SpscByteQueue.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/SpscByteQueue.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/format.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/format.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/log_consumer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_consumer.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/event/epoll.hh" beforeDir="false" afterPath="$PROJECT_DIR$/event/epoll.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/log_interface.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_interface.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/log_single_thread.h" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_single_thread.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/timer/time_util.hh" beforeDir="false" afterPath="$PROJECT_DIR$/timer/time_util.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main.cc" beforeDir="false" afterPath="$PROJECT_DIR$/main.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/routes/routes.hh" beforeDir="false" afterPath="$PROJECT_DIR$/routes/routes.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/service/task.hh" beforeDir="false" afterPath="$PROJECT_DIR$/service/task.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/socket/channel.hh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/socket/channel.md" beforeDir="false" afterPath="$PROJECT_DIR$/socket/socket.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/socket/sock.hh" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -140,9 +161,13 @@
     "cidr.known.project.marker": "true",
     "git-widget-placeholder": "main",
     "last_opened_file_path": "/Volumes/mac_T7/worksp/micro-service/build",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "org.rust.first.attach.projects": "true",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "settings.editor.selected.configurable": "Qoder CN",
     "vue.rearranger.settings.migration": "true",
     "核心转储调试.core.microservices.181756.executor": "Debug",
     "核心转储调试.core.microservices.182639.executor": "Debug"
@@ -154,6 +179,9 @@
       <recent name="$PROJECT_DIR$" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$" />
+      <recent name="$PROJECT_DIR$/socket" />
+      <recent name="$PROJECT_DIR$/event" />
       <recent name="$PROJECT_DIR$/Business/atomRRR" />
       <recent name="$PROJECT_DIR$/build" />
     </key>
@@ -264,17 +292,17 @@
       <item itemvalue="Google Test.microtest" />
       <item itemvalue="Google Test.LOGFMT.HASH" />
       <item itemvalue="Google Test.LOGFMT.KeyPair" />
-      <item itemvalue="Google Test.Log_define.log_debug" />
       <item itemvalue="Google Test.LOGTest.ProduceConsume" />
+      <item itemvalue="Google Test.Log_define.log_debug" />
       <item itemvalue="Google Test.LoggerSingle(LogLevel::INFO, getFileName(&quot;log.cc&quot;), __FUNCTION__, 59).Produce_Consume" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="Google Test.LoggerSingle(LogLevel::INFO, getFileName(&quot;log.cc&quot;), __FUNCTION__, 59).Produce_Consume" />
         <item itemvalue="Google Test.Log_define.log_debug" />
+        <item itemvalue="Google Test.LOGTest.ProduceConsume" />
         <item itemvalue="Google Test.LOGFMT.KeyPair" />
         <item itemvalue="Google Test.LOGFMT.HASH" />
-        <item itemvalue="Google Test.LOGTest.ProduceConsume" />
-        <item itemvalue="Google Test.LoggerSingle(LogLevel::INFO, getFileName(&quot;log.cc&quot;), __FUNCTION__, 59).Produce_Consume" />
       </list>
     </recent_temporary>
   </component>
@@ -302,7 +330,24 @@
       <workItem from="1773969401242" duration="5767000" />
       <workItem from="1773993961176" duration="12103000" />
       <workItem from="1774078808617" duration="2692000" />
-      <workItem from="1774081523004" duration="43541000" />
+      <workItem from="1774081523004" duration="44283000" />
+      <workItem from="1774260609301" duration="832000" />
+      <workItem from="1774316049413" duration="745000" />
+      <workItem from="1774321992380" duration="15984000" />
+      <workItem from="1774401222526" duration="12081000" />
+      <workItem from="1774420479524" duration="7501000" />
+      <workItem from="1774439406690" duration="2820000" />
+      <workItem from="1774488575719" duration="2863000" />
+      <workItem from="1774494764988" duration="4043000" />
+      <workItem from="1774514262935" duration="1762000" />
+      <workItem from="1774573782737" duration="316000" />
+      <workItem from="1774574102348" duration="1850000" />
+      <workItem from="1774675458744" duration="4426000" />
+      <workItem from="1775909489871" duration="1576000" />
+      <workItem from="1777374081889" duration="24000" />
+      <workItem from="1780294929925" duration="7169000" />
+      <workItem from="1781492885765" duration="562000" />
+      <workItem from="1781493459513" duration="8008000" />
     </task>
     <task id="LOCAL-00001" summary="协程池 内存池 业务路由注册 OK">
       <option name="closed" value="true" />
@@ -336,7 +381,15 @@
       <option name="project" value="LOCAL" />
       <updated>1774179885697</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="日志先这样吧">
+      <option name="closed" value="true" />
+      <created>1774184061859</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1774184061859</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -375,6 +428,11 @@
     <MESSAGE value="日志报错0.1版本 用不了" />
     <MESSAGE value="优化判断" />
     <MESSAGE value="日志目前顺序性 与 正确性已经验证 还需要一点封装" />
-    <option name="LAST_COMMIT_MESSAGE" value="日志目前顺序性 与 正确性已经验证 还需要一点封装" />
+    <MESSAGE value="日志先这样吧" />
+    <option name="LAST_COMMIT_MESSAGE" value="日志先这样吧" />
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
   </component>
 </project>
