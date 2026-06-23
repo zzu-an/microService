@@ -14,9 +14,10 @@ class Handler{
 
 public:
     enum class FdType {
-        accept_fd,
-        client_fd,
-        event_fd
+        accept_fd, // acceptor
+        client_fd, // connection
+        event_fd,  // notify
+        time_fd    // time
     };
     Handler(int fd, FdType type)
        : fd_(fd),

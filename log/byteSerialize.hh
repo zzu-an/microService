@@ -9,8 +9,7 @@
 #pragma once
 #include "argtype.hh"
 #include "SpscByteQueue.hh"
-#include "log/format.hh"
-#include "log_interface.hh"
+#include "format.hh"
 
 
 using ByteMeta = SpscByteQueue<>::Meta;

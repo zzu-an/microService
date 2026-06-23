@@ -11,18 +11,35 @@
 #include <unistd.h>
 #include <vector>
 #include <sys/epoll.h>
-
+#include "third/refl/reflectToString.hh"
 
 class Epoller {
 public:
     explicit Epoller(int max_events = 1024)
         : epoll_fd_(::epoll_create1(0)), max_events_(max_events), events_(max_events) {
-        // epoll_create1(0) 推荐用法，返回 epoll fd
-        // 特殊处理: 失败时抛异常
         if (epoll_fd_ < 0) throw std::runtime_error("epoll_create1 failed");
     }
     ~Epoller() {
         if (epoll_fd_ >= 0) ::close(epoll_fd_);
+    }
+    // 禁止拷贝
+    Epoller(const Epoller&) = delete;
+    Epoller& operator=(const Epoller&) = delete;
+    // 移动：转移所有权，源置为 -1
+    // NOTE: 由于没有做移动赋值的实现  导致 poller = tmp(Epoller())只是临时对象的储存 最终导致后面tmp析构 把fd关闭了 poller的fd存在 但是没有所有权
+    Epoller(Epoller&& o) noexcept
+        : epoll_fd_(o.epoll_fd_), max_events_(o.max_events_), events_(std::move(o.events_)) {
+        o.epoll_fd_ = -1;
+    }
+    Epoller& operator=(Epoller&& o) noexcept {
+        if (this != &o) {
+            if (epoll_fd_ >= 0) ::close(epoll_fd_);
+            epoll_fd_ = o.epoll_fd_;
+            max_events_ = o.max_events_;
+            events_ = std::move(o.events_);
+            o.epoll_fd_ = -1;
+        }
+        return *this;
     }
     // 添加 fd 到 epoll
     bool add(int fd, uint32_t events, void* ptr = nullptr) const {

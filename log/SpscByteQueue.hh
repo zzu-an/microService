@@ -16,7 +16,7 @@
 #include <atomic>
 #include <cassert>
 #include <cstring>
-
+#include <vector>
 #include "log_single_thread.h"
 
 
@@ -89,9 +89,9 @@ public:
     }
 };
 
-# define M 8
+# define M_SPSCSIZE 8
 
-template<size_t N=M>
+template<size_t N=M_SPSCSIZE>
 class SpscByteQueue {
 public:
     struct  Meta {
@@ -289,7 +289,7 @@ public:
 
 
 
-template<size_t N=M>
+template<size_t N=M_SPSCSIZE>
 class GlogalQueue {
 public:
     static SpscByteQueue<N>* register_buffer() {

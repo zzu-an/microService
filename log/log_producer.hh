@@ -12,12 +12,23 @@
  *
  */
 #include "SpscByteQueue.hh"
-#include "byteSerialize.hh"
+
 
 class LoggerProducer {
 public:
     LoggerProducer() = default;
-    SpscByteQueue<M>* q = GlogalQueue<M>::instance().register_buffer();
+    SpscByteQueue<M_SPSCSIZE>* q = GlogalQueue<M_SPSCSIZE>::instance().register_buffer();
+    ~LoggerProducer() {
+        std::cout<<"发生了析构"<<std::endl;
+        std::lock_guard lck(GlogalQueue<M_SPSCSIZE>::mtx);
+        auto global_queue = GlogalQueue<M_SPSCSIZE>::log_queue;
+        auto it = global_queue.begin();
+        while (it != global_queue.end()) {
+            if (*it == q) {
+                *it = nullptr;
+            }
+        }
+    }
 };
 
 inline thread_local LoggerProducer producer;

@@ -33,3 +33,4 @@ int Notifier::init() {
     fd_ = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
     return fd_;
 }
+

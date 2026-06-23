@@ -13,7 +13,7 @@ TEST(multi_thread,sync) {
 			++*a ;
 			flag.store(false,std::memory_order_release);
 		}
-		LOG<<"线程1结束";
+		SLOG<<"线程1结束";
 	});
 	SLEEP_MS(1);
 	while (true) {
@@ -24,8 +24,8 @@ TEST(multi_thread,sync) {
 		b.fetch_add(1,std::memory_order_relaxed);
 		--*a ;
 		if (!(*a>-1 && *a<3)) {
-			LOG<<"当前a的值是:"<<*a;
-			LOG<<"当前b的值是:"<<b.load(std::memory_order_relaxed);
+			SLOG<<"当前a的值是:"<<*a;
+			SLOG<<"当前b的值是:"<<b.load(std::memory_order_relaxed);
 		}
 	}
 

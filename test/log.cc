@@ -252,7 +252,7 @@ TEST(aa,order) {
     while (true) {
 
         for (auto q:global.log_queue) {
-            LOG<<"进入线程 ：" << q->thread_id;
+            LOG_INFO("进入线程 ：{}", q->thread_id);
             LoggerConsumer::pop(q,LoggerConsumer::consume_log);
         }
 

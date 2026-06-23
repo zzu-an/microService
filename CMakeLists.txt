@@ -37,12 +37,9 @@ set(CMAKE_TOOLCHAIN_FILE "/home/an/vcpkg/scripts/buildsystems/vcpkg.cmake" CACHE
 include(${CMAKE_TOOLCHAIN_FILE})
 
 
-
-# 如果使用 Clang，需要指定 libc++
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-    message(STATUS "Using Clang, set libc++")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++ -fcoroutines-ts")
-    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -stdlib=libc++")
+    message(STATUS "Using Clang with libstdc++")
+#    add_compile_options(-fcoroutines) # 这个会全局污染 与 继承
 endif()
 
 
@@ -60,6 +57,13 @@ aux_source_directory(socket/ socket_var)
 
 
 add_subdirectory(build)
+
+
+add_subdirectory(third/fmt)
+
+
+get_target_property(FMT_INCLUDE_DIRS fmt::fmt INTERFACE_INCLUDE_DIRECTORIES)
+
 
 #add_custom_target(
 #        run_codegen
@@ -83,12 +87,12 @@ file(MAKE_DIRECTORY ${GENERATED_DIR})
 set(GENERATE_STAMP ${GENERATED_DIR}/codegen.stamp)
 
 add_custom_command(
-        OUTPUT ${GENERATE_STAMP}
+        OUTPUT ${GENERATE_STAMP} ${GENERATED_DIR}/all_routes.cpp
 
         COMMAND ${CMAKE_COMMAND} -E make_directory ${GENERATED_DIR}
 
         COMMAND
-            codegen_service  -p ${CMAKE_BINARY_DIR} -d ${GENERATED_DIR} ${BUILD_FILES}
+            codegen_service  -p ${CMAKE_BINARY_DIR} -d ${GENERATED_DIR} ${BUILD_FILES} -- -std=c++20 -I${CMAKE_SOURCE_DIR} -I${CMAKE_SOURCE_DIR}/third/fmt/include
 
         COMMAND ${CMAKE_COMMAND} -E touch ${GENERATE_STAMP}
 
@@ -102,13 +106,11 @@ add_custom_target(run_codegen
         DEPENDS ${GENERATE_STAMP}
 )
 
-file(GLOB GENERATED_SRC
-        ${GENERATED_DIR}/*.cpp)
+set(GENERATED_SRC
+        ${GENERATED_DIR}/all_routes.cpp)
 
 
 add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socket_var}
-        log/mpsc_queue.hh
-        log/ring_buffer.hh
         log/format.hh
         util/thread_impl.hh
         log/log_interface.hh
@@ -124,10 +126,10 @@ add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socke
         pool/memory/slab_tier.hh
         pool/memory/slice.hh
         pool/memory/memory_pool.hh
+        pool/thread/thread_pool.hh
         Business/atomBase.hh
         Business/atomDefine.hh
         Business/atomTest.hh
-        Business/atomTest.cc
         routes/routes.hh
         ${GENERATED_SRC}
         util/file.hh
@@ -138,9 +140,6 @@ add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socke
         log/SpscByteQueue.hh
         log/LogCfg.hh
         util/func_stack.hh
-        event/server.hh
-        socket/channel.hh
-        socket/FdHandle.hh
         socket/handler.hh
         socket/handler.cc
         socket/connection.hh
@@ -149,6 +148,11 @@ add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socke
         socket/notifier.cc
         util/RWlock_cc.hh
         util/RWlock.hh
+        third/refl/refl.hpp
+        third/refl/reflectToString.hh
+        util/red_black.hh
+        util/red_black.hh
+        timer/timer_manager.hh
 )
 
 add_dependencies(microservices run_codegen)
@@ -168,17 +172,36 @@ add_executable(microtest ${util_var} ${log_var} ${coro_var}
 #        test/lock_free_queue.cc
         test/thread_transfer.cc
         test/routes_reg.cc
-        test/log.cc
+#        test/log.cc
+        third/refl/refl.hpp
+        third/refl/reflectToString.hh
+        pool/thread/thread_pool.hh
+        util/red_black.hh
 )
 target_link_libraries(microtest PRIVATE GTest::gtest GTest::gtest_main pthread fmt::fmt)
 
 target_include_directories(microtest PRIVATE ${CMAKE_SOURCE_DIR})
 target_include_directories(microservices PRIVATE ${CMAKE_SOURCE_DIR} ${util_var} ${socket_var})
 
-add_subdirectory(third/fmt)
+
 
 target_link_libraries(microservices PRIVATE fmt::fmt)
+
+
+
+
 target_link_libraries(microtest PRIVATE fmt::fmt)
+
+
+target_compile_options(microservices PRIVATE
+        $<$<CXX_COMPILER_ID:Clang>:-fcoroutines>
+)
+
+target_compile_options(microtest PRIVATE
+        $<$<CXX_COMPILER_ID:Clang>:-fcoroutines>
+)
+
+
 
 #add_executable(claude_pool claude/pool/memory_pool.hh
 #        claude/pool/slice_bufer.hh

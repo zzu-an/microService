@@ -19,6 +19,11 @@
 /*
  * 调度器
  */
+
+
+// FIXME:后面我要把所有  含有本地变量的基本都删去 ,能少含有 就少含有  会导致 生命周期问题
+
+
 namespace coro {
 struct scheduler_t {
 	std::queue<std::coroutine_handle<>> queue_;
@@ -26,13 +31,13 @@ struct scheduler_t {
 private:
 	void spawn_concurrent(std::coroutine_handle<> handle) {
 		if (handle && !handle.done()) {
-			SLOG<<"[多线程]加入句柄"<<handle.address() << "在调度器中";
+			// SLOG<<"[多线程]加入句柄"<<handle.address() << "在调度器中";
 			concurrent_queue_.push(handle);
 		}
 	}
 	void spawn_exclusive(std::coroutine_handle<> handle) {
 		if (handle && !handle.done()) {
-			SLOG<<"[单线程]加入句柄"<<handle.address() << "在调度器中";
+			// SLOG<<"[单线程]加入句柄"<<handle.address() << "在调度器中";
 			queue_.push(handle);
 		}
 	}
@@ -51,7 +56,7 @@ public:
 
 	void flush() {
 		concurrent_queue_.drain_all([this](std::coroutine_handle<> h) {
-			SLOG<<"当前加入的句柄是:"<<h.address();
+			// SLOG<<"当前加入的句柄是:"<<h.address();
 			queue_.push(h);
 		});
 	}
@@ -60,7 +65,7 @@ public:
 		flush();
 		while (!queue_.empty()) {
 			auto handle = queue_.front();
-			SLOG<<"当前的队列大小:"<<queue_.size()<<", 当前需要恢复的handle是:"<<handle.address();
+			// SLOG<<"当前的队列大小:"<<queue_.size()<<", 当前需要恢复的handle是:"<<handle.address();
 			queue_.pop();
 			if (handle && !handle.done()) {
 				handle.resume();
@@ -78,13 +83,12 @@ public:
 	/*
 	 * 单线程的调度器 必须是线程本地变量
 	 */
-	static scheduler_t &instance() {
-		thread_local scheduler_t scheduler;
-		return scheduler;
 
+    void set_thread_id(uint64_t tid) {
+	    os_thread_id_ = tid;
 	}
-	inline static thread_local uint64_t os_thread_id_ = get_os_thread_id();
 
+    uint64_t os_thread_id_;
 };
 
 // 自动加入调度器 然后被调度
@@ -93,5 +97,13 @@ struct auto_sched_t {};
 struct manual_sched_t{};
 inline static constexpr auto_sched_t sched_t{};
 inline static constexpr manual_sched_t no_sched_t{};
+
+inline thread_local scheduler_t* tls_scheduler = nullptr;
+
+inline scheduler_t& current_scheduler() {
+    assert(tls_scheduler != nullptr);
+    return *tls_scheduler;
+}
+
 }
 

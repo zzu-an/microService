@@ -8,12 +8,8 @@
 #pragma once
 
 
-
-#include "atomDefine.hh"
-
 #include "../coro/future/future.hh"
-#include "../service/task.hh"
-#include "../pool/memory/slice.hh"
+#include "atomDefine.hh"
 using namespace coro;
 
 
