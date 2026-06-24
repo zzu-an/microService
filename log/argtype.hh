@@ -63,7 +63,7 @@ Arg make_arg(T&& value) {
     }
     else if constexpr (std::is_same_v<U, std::string>) {
         return Arg{
-            .type =ArgType::STRING_VIEW,
+            .type = ArgType::STRING_VIEW,
             .str = {value.data(), static_cast<uint32_t>(value.size())}
         };
     }

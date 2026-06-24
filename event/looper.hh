@@ -63,14 +63,15 @@ public:
                 }
             }else if (type == Handler::FdType::client_fd){
                 auto* conn = static_cast<Connection*>(event.data.ptr);
-                LOG_DEBUG("Connection{} receive message:",conn->fd());
+                LOG_DEBUG("Connection[{}] receive message",conn->fd());
                 
                 char buffer[1024];
                 while (true) {
                     ssize_t n = recv(conn->fd(),buffer,1024,0);
                     if (n>0) {
                         std::string_view s(buffer,n);
-                        LOG_DEBUG("{}",s);
+                        std::cout<<"收到消息:"<<s<<std::endl;
+                        LOG_INFO("{}",s);
                     }else if (n==0) {
                         // 这里只有断开连接才会到这里
                         LOG_DEBUG("receive end!");

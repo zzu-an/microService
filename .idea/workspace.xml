@@ -37,16 +37,17 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="红黑树完成（定时器1）">
+    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="日志可以自动发现线程了">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coro/future/future.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/future/future.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/event/looper.hh" beforeDir="false" afterPath="$PROJECT_DIR$/event/looper.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/LogCfg.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/LogCfg.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/SpscByteQueue.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/SpscByteQueue.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/argtype.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/argtype.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/byteSerialize.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/byteSerialize.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/log_consumer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_consumer.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/log_interface.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_interface.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/log_producer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_producer.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main.cc" beforeDir="false" afterPath="$PROJECT_DIR$/main.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/thread_transfer.cc" beforeDir="false" afterPath="$PROJECT_DIR$/test/thread_transfer.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/timer/time_util.hh" beforeDir="false" afterPath="$PROJECT_DIR$/timer/time_util.hh" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -132,6 +133,13 @@
     "CMake 应用程序.microservices.executor": "Run",
     "Google Test.A.B.executor": "Run",
     "Google Test.A1.B.executor": "Run",
+    "Google Test.ArgTest.MakeArgCString.executor": "Run",
+    "Google Test.ArgTest.MakeArgDouble.executor": "Run",
+    "Google Test.ArgTest.MakeArgInt.executor": "Run",
+    "Google Test.ArgTest.MakeArgPtr.executor": "Run",
+    "Google Test.ArgTest.MakeArgSizeT.executor": "Run",
+    "Google Test.ArgTest.MakeArgString.executor": "Run",
+    "Google Test.ArgTest.MakeArgStringView.executor": "Run",
     "Google Test.LOG.Produce_Consume.executor": "Run",
     "Google Test.LOGFMT.HASH.executor": "Run",
     "Google Test.LOGFMT.KeyPair.executor": "Run",
@@ -147,6 +155,14 @@
     "Google Test.Log_define.log_debug.executor": "Run",
     "Google Test.LoggerSingle(LogLevel::INFO, getFileName(\"log.cc\"), __FUNCTION__, 59).Produce_Consume.executor": "Run",
     "Google Test.SpscQueueTest.BasicWriteRead.executor": "Run",
+    "Google Test.SpscQueueTest.BatchReadThenCommit.executor": "Run",
+    "Google Test.SpscQueueTest.EmptyQueue.executor": "Run",
+    "Google Test.SpscQueueTest.EmptyRead.executor": "Run",
+    "Google Test.SpscQueueTest.MultipleMessagesInOrder.executor": "Run",
+    "Google Test.SpscQueueTest.OversizeDrop.executor": "Run",
+    "Google Test.SpscQueueTest.OversizeTruncate.executor": "Run",
+    "Google Test.SpscQueueTest.ReadCommitReleasesSpace.executor": "Run",
+    "Google Test.SpscQueueTest.WrapWithPadding.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.RadMigrateCodeStyle": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
@@ -194,31 +210,31 @@
         <option name="CLION.EXTERNAL.BUILD" enabled="true" />
       </method>
     </configuration>
-    <configuration name="LogTest.IntArgument" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="LogTest" TEST_METHOD="IntArgument" TEST_MODE="SUITE_TEST">
+    <configuration name="SpscQueueTest.BatchReadThenCommit" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="SpscQueueTest" TEST_METHOD="BatchReadThenCommit" TEST_MODE="SUITE_TEST">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
       </method>
     </configuration>
-    <configuration name="LogTest.MultiThreadConcurrent" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="LogTest" TEST_METHOD="MultiThreadConcurrent" TEST_MODE="SUITE_TEST">
+    <configuration name="SpscQueueTest.OversizeDrop" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="SpscQueueTest" TEST_METHOD="OversizeDrop" TEST_MODE="SUITE_TEST">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
       </method>
     </configuration>
-    <configuration name="LogTest.SingleThreadBasic" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="LogTest" TEST_METHOD="SingleThreadBasic" TEST_MODE="SUITE_TEST">
+    <configuration name="SpscQueueTest.OversizeTruncate" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="SpscQueueTest" TEST_METHOD="OversizeTruncate" TEST_MODE="SUITE_TEST">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
       </method>
     </configuration>
-    <configuration name="LogTest.SizeTArgument" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="LogTest" TEST_METHOD="SizeTArgument" TEST_MODE="SUITE_TEST">
+    <configuration name="SpscQueueTest.ReadCommitReleasesSpace" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="SpscQueueTest" TEST_METHOD="ReadCommitReleasesSpace" TEST_MODE="SUITE_TEST">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
       </method>
     </configuration>
-    <configuration name="SpscQueueTest.BasicWriteRead" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="SpscQueueTest" TEST_METHOD="BasicWriteRead" TEST_MODE="SUITE_TEST">
+    <configuration name="SpscQueueTest.WrapWithPadding" type="CMakeGoogleTestRunConfigurationType" factoryName="Google Test" temporary="true" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="microtest" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="microtest" TEST_CLASS="SpscQueueTest" TEST_METHOD="WrapWithPadding" TEST_MODE="SUITE_TEST">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
         <option name="BeforeTestRunTask" enabled="true" />
@@ -292,19 +308,19 @@
       <item itemvalue="CMake 应用程序.target_parser_gen" />
       <item itemvalue="CMake 应用程序.vt_gen" />
       <item itemvalue="Google Test.microtest" />
-      <item itemvalue="Google Test.LogTest.IntArgument" />
-      <item itemvalue="Google Test.SpscQueueTest.BasicWriteRead" />
-      <item itemvalue="Google Test.LogTest.MultiThreadConcurrent" />
-      <item itemvalue="Google Test.LogTest.SingleThreadBasic" />
-      <item itemvalue="Google Test.LogTest.SizeTArgument" />
+      <item itemvalue="Google Test.SpscQueueTest.BatchReadThenCommit" />
+      <item itemvalue="Google Test.SpscQueueTest.OversizeDrop" />
+      <item itemvalue="Google Test.SpscQueueTest.OversizeTruncate" />
+      <item itemvalue="Google Test.SpscQueueTest.ReadCommitReleasesSpace" />
+      <item itemvalue="Google Test.SpscQueueTest.WrapWithPadding" />
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Google Test.SpscQueueTest.BasicWriteRead" />
-        <item itemvalue="Google Test.LogTest.MultiThreadConcurrent" />
-        <item itemvalue="Google Test.LogTest.SizeTArgument" />
-        <item itemvalue="Google Test.LogTest.IntArgument" />
-        <item itemvalue="Google Test.LogTest.SingleThreadBasic" />
+        <item itemvalue="Google Test.SpscQueueTest.BatchReadThenCommit" />
+        <item itemvalue="Google Test.SpscQueueTest.ReadCommitReleasesSpace" />
+        <item itemvalue="Google Test.SpscQueueTest.OversizeDrop" />
+        <item itemvalue="Google Test.SpscQueueTest.OversizeTruncate" />
+        <item itemvalue="Google Test.SpscQueueTest.WrapWithPadding" />
       </list>
     </recent_temporary>
   </component>
@@ -367,7 +383,7 @@
       <workItem from="1782168285726" duration="5432000" />
       <workItem from="1782177280901" duration="7000" />
       <workItem from="1782186531516" duration="15762000" />
-      <workItem from="1782263264237" duration="2238000" />
+      <workItem from="1782263264237" duration="21610000" />
     </task>
     <task id="LOCAL-00001" summary="协程池 内存池 业务路由注册 OK">
       <option name="closed" value="true" />
@@ -425,7 +441,15 @@
       <option name="project" value="LOCAL" />
       <updated>1782172803351</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="日志可以自动发现线程了">
+      <option name="closed" value="true" />
+      <created>1782265554206</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1782265554206</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -470,7 +494,8 @@
     <MESSAGE value="日志先这样吧" />
     <MESSAGE value="好久没封装了 现在重操旧业 先留个版本备份 后面大改动" />
     <MESSAGE value="红黑树完成（定时器1）" />
-    <option name="LAST_COMMIT_MESSAGE" value="红黑树完成（定时器1）" />
+    <MESSAGE value="日志可以自动发现线程了" />
+    <option name="LAST_COMMIT_MESSAGE" value="日志可以自动发现线程了" />
   </component>
   <component name="XSLT-Support.FileAssociations.UIState">
     <expand />

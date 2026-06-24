@@ -49,26 +49,56 @@ public:
             case ArgType::DOUBLE: {
                 arg.type = ArgType::DOUBLE;
                 auto ptr = SpscByteQueue<>::remove(meta,sizeof(double));
-                memcpy(&arg.d,ptr,sizeof(double));
+                if (ptr) {
+                    memcpy(&arg.d,ptr,sizeof(double));
+                }else {
+                    arg.d = 0.0;
+                }
                 break;
             }
             case ArgType::INT: {
                 arg.type = ArgType::INT;
                 auto ptr = SpscByteQueue<>::remove(meta,sizeof(int));
-                memcpy(&arg.i,ptr,sizeof(int));
+
+                if (ptr) {
+                    memcpy(&arg.i,ptr,sizeof(int));
+                }else {
+                    arg.i = 0;
+                }
+
                 break;
             }
             case ArgType::SIZE_T: {
                 arg.type = ArgType::SIZE_T;
                 auto ptr = SpscByteQueue<>::remove(meta,sizeof(size_t));
-                memcpy(&arg.u,ptr,sizeof(size_t));
+
+                if (ptr) {
+                    memcpy(&arg.u,ptr,sizeof(size_t));
+                }else {
+                    arg.u = 0u;
+                }
+
                 break;
             }
-            case ArgType::STRING_VIEW:{
+            case ArgType::STRING_VIEW: {
                 arg.type = ArgType::STRING_VIEW;
-                auto ptr_len = SpscByteQueue<>::remove(meta,sizeof(arg.str.len));
-                memcpy(&arg.str.len,ptr_len,sizeof(arg.str.len));
-                auto ptr_str = SpscByteQueue<>::remove(meta,arg.str.len);
+                arg.str.len = 0;
+                arg.str.data = nullptr;
+
+                auto ptr_len = SpscByteQueue<>::remove(meta, sizeof(arg.str.len));
+                if (!ptr_len) {
+                    break;
+                }
+
+                uint32_t len = 0;
+                std::memcpy(&len, ptr_len, sizeof(len));
+
+                auto ptr_str = SpscByteQueue<>::remove(meta, len);
+                if (!ptr_str) {
+                    break;
+                }
+
+                arg.str.len = len;
                 arg.str.data = ptr_str;
                 break;
             }

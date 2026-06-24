@@ -19,6 +19,7 @@
 #include "byteSerialize.hh"
 #include "log_consumer.hh"
 
+inline static int FilterLogLevel = LogLevel_convert_int(LogLevel::DEBUG);
 
 inline constexpr const char* get_filename(const char* path) {
 	// 找最后一个 '/' 或 '\'
@@ -47,7 +48,8 @@ inline constexpr const char* get_filename(const char* path) {
 #define LOG_impl(level,file,line,func,fmt,...) \
 	do{\
         int level_log = LogLevel_convert_int(level);\
-        size_t now = 0; \
+        if (level_log < FilterLogLevel) break;\
+        uint64_t now = 0; \
         uint64_t thread_id = get_thread_id(); \
         {"这里只负责储存类型";}\
 		static auto format_id = LogFormat::instance()->get_format_id(fmt,##__VA_ARGS__);\
@@ -94,7 +96,7 @@ namespace logger {
 
         t = std::thread([]() {
             std::vector<SpscByteQueue<>*> active_queues;
-
+            uint64_t spin = 0;
             while (running.load(std::memory_order_acquire)) {
                 if (GlogalQueue<>::_new_thread_flag.exchange(false, std::memory_order_acq_rel)) {
 
@@ -102,6 +104,7 @@ namespace logger {
                 }
 
                 for (auto* q : active_queues) {
+
                     if (!q) continue;
 
                     LoggerConsumer::pop(q, [](const char* ptr, uint32_t len) {

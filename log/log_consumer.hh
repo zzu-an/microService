@@ -28,7 +28,6 @@ public:
 
     static void pop(SpscByteQueue<>* q,std::function<void(const char*,uint32_t)>f) {
         q->apply_read();
-        int count = 0;
         while (true) {
             auto msg = q->next_msg();
             auto ptr = msg.data();

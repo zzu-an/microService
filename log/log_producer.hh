@@ -13,7 +13,6 @@
  */
 #include "SpscByteQueue.hh"
 
-
 class LoggerProducer {
 public:
     LoggerProducer() = default;

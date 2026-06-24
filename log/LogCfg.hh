@@ -52,7 +52,7 @@ inline uint64_t get_thread_id() {
 
 struct format_prefix {
     int level_log;
-    size_t now;
+    uint64_t now;
     uint64_t thread_id;
     uint32_t line;
     std::string_view file_name{};
