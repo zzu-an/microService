@@ -9,208 +9,127 @@
 #include <optional>
 
 #include "../executor/schedule.hh"
+#include <coroutine>
+#include <exception>
+#include <optional>
+#include <utility>
+#include <cassert>
 
 
-namespace coro {
+namespace coro{
+
 
 template<typename T>
-struct future_t {
-    struct promise_type {
-        // NOTE: 协程状态保存在promise_type里 所以协程调度器也保存在这里比较合适
-        scheduler_t* sched = nullptr;
+class future_t;
 
-        std::queue<std::coroutine_handle<>> join_awaiters;
+template<>
+class future_t<void>;
+
+/// 这里是所有awaiter需要继承的continuation
+struct future_continuation {
+    future_continuation* prev = nullptr;
+    future_continuation* next = nullptr;
+
+    void (*resume_fn)(future_continuation*) noexcept = nullptr;
+
+    bool linked = false;
+
+    void resume() noexcept {
+        if (resume_fn) {
+            resume_fn(this);
+        }
+    }
+};
+
+struct future_continuation_list {
+    future_continuation* head = nullptr;
+
+    bool empty() const noexcept {
+        return head == nullptr;
+    }
+
+    void push_front(future_continuation* node) noexcept {
+        assert(node);
+        assert(!node->linked);
+
+        node->prev = nullptr;
+        node->next = head;
+
+        if (head) {
+            head->prev = node;
+        }
+
+        head = node;
+        node->linked = true;
+    }
+
+    void remove(future_continuation* node) noexcept {
+        if (!node || !node->linked) {
+            return;
+        }
+
+        if (node->prev) {
+            node->prev->next = node->next;
+        } else {
+            head = node->next;
+        }
+
+        if (node->next) {
+            node->next->prev = node->prev;
+        }
+
+        node->prev = nullptr;
+        node->next = nullptr;
+        node->linked = false;
+    }
+
+    future_continuation* pop_all() noexcept {
+        auto* result = head;
+        head = nullptr;
+
+        for (auto* cur = result; cur; cur = cur->next) {
+            cur->prev = nullptr;
+            cur->linked = false;
+        }
+
+        return result;
+    }
+};
+
+template<typename T>
+class future_t {
+public:
+    struct promise_type;
+    using handle_t = std::coroutine_handle<promise_type>;
+
+    struct promise_type {
+        scheduler_t* sched = nullptr;
         bool completed = false;
         std::exception_ptr exception = nullptr;
         std::optional<T> value;
+        future_continuation_list continuations;
 
-        promise_type() {
-            sched = &current_scheduler();   // 只在创建协程时读取 TLS
-        }
-
-        auto get_return_object() {
-            return future_t{
-                std::coroutine_handle<promise_type>::from_promise(*this)
-            };
-        }
-
-        std::suspend_always initial_suspend() noexcept {
-            return {};
-        }
-
-        struct final_awaiter {
-            bool await_ready() noexcept {
-                return false;
-            }
-
-            void await_suspend(std::coroutine_handle<promise_type> h) noexcept {
-                auto& p = h.promise();
-                p.completed = true;
-
-                while (!p.join_awaiters.empty()) {
-                    auto waiter = p.join_awaiters.front();
-                    p.join_awaiters.pop();
-
-                    if (waiter && !waiter.done()) {
-                        p.sched->spawn(waiter);
-                    }
-                }
-            }
-
-            void await_resume() noexcept {}
-        };
-
-        auto final_suspend() noexcept {
-            return final_awaiter{};
-        }
-
-        void return_value(T v) {
-            value = std::move(v);
-        }
-
-        void unhandled_exception() {
-            exception = std::current_exception();
-        }
-
-        auto yield_value(manual_sched_t) noexcept {
-            return std::suspend_always{};
-        }
-
-        auto yield_value(auto_sched_t) noexcept {
-            auto h = std::coroutine_handle<promise_type>::from_promise(*this);
-            sched->spawn(h);
-            return std::suspend_always{};
-        }
-    };
-
-    struct join_awaiter {
-        future_t* coro;
-
-        bool await_ready() const noexcept {
-            return !coro->handle ||
-                   coro->handle.done() ||
-                   coro->handle.promise().completed;
-        }
-
-        void await_suspend(std::coroutine_handle<> waiter) noexcept {
-            auto& p = coro->handle.promise();
-
-            if (!p.completed) {
-                p.join_awaiters.push(waiter);
-            } else {
-                p.sched->spawn(waiter);
-            }
-        }
-
-        T await_resume() {
-            auto& p = coro->handle.promise();
-
-            if (p.exception) {
-                std::rethrow_exception(p.exception);
-            }
-
-            return std::move(p.value.value());
-        }
-    };
-
-    future_t() = default;
-
-    explicit future_t(std::coroutine_handle<promise_type> h)
-        : handle(h) {}
-
-    ~future_t() {
-        if (handle) {
-            handle.destroy();
-        }
-    }
-
-    future_t(const future_t&) = delete;
-    future_t& operator=(const future_t&) = delete;
-
-    future_t(future_t&& other) noexcept
-        : handle(std::exchange(other.handle, {})) {}
-
-    future_t& operator=(future_t&& other) noexcept {
-        if (this != &other) {
-            if (handle) {
-                handle.destroy();
-            }
-
-            handle = std::exchange(other.handle, {});
-        }
-
-        return *this;
-    }
-
-    auto operator co_await() noexcept {
-        return join();
-    }
-
-    join_awaiter join() noexcept {
-        return join_awaiter{this};
-    }
-
-    void resume() {
-        if (handle && !handle.done()) {
-            handle.promise().sched->spawn(handle);
-        }
-    }
-
-    std::coroutine_handle<promise_type> handle = nullptr;
-};
-
-template<>
-struct future_t<void> {
-    struct promise_type {
-        scheduler_t* sched = nullptr;
-
-        std::queue<std::coroutine_handle<>> join_awaiters;
-        bool completed = false;
-        std::exception_ptr exception = nullptr;
-
-        promise_type() {
+        promise_type() noexcept {
             sched = &current_scheduler();
         }
 
-        auto get_return_object() {
-            return future_t{
-                std::coroutine_handle<promise_type>::from_promise(*this)
-            };
+        future_t get_return_object() noexcept {
+            return future_t{handle_t::from_promise(*this)};
         }
 
         std::suspend_always initial_suspend() noexcept {
             return {};
         }
 
-        struct final_awaiter {
-            bool await_ready() noexcept {
-                return false;
-            }
-
-            void await_suspend(std::coroutine_handle<promise_type> h) noexcept {
-                auto& p = h.promise();
-                p.completed = true;
-
-                while (!p.join_awaiters.empty()) {
-                    auto waiter = p.join_awaiters.front();
-                    p.join_awaiters.pop();
-
-                    if (waiter && !waiter.done()) {
-                        p.sched->spawn(waiter);
-                    }
-                }
-            }
-
-            void await_resume() noexcept {}
-        };
-
         auto final_suspend() noexcept {
             return final_awaiter{};
         }
 
-        void return_void() {}
+        void return_value(T v) noexcept(std::is_nothrow_move_assignable_v<T>) {
+            value = std::move(v);
+        }
 
-        void unhandled_exception() {
+        void unhandled_exception() noexcept {
             exception = std::current_exception();
         }
 
@@ -219,50 +138,114 @@ struct future_t<void> {
         }
 
         auto yield_value(auto_sched_t) noexcept {
-            auto h = std::coroutine_handle<promise_type>::from_promise(*this);
+            auto h = handle_t::from_promise(*this);
             sched->spawn(h);
             return std::suspend_always{};
         }
+
+        void add_continuation(future_continuation* cont) noexcept {
+            assert(cont);
+
+            if (completed) {
+                cont->resume();
+                return;
+            }
+
+            continuations.push_front(cont);
+        }
+
+        void remove_continuation(future_continuation* cont) noexcept {
+            continuations.remove(cont);
+        }
+
+        struct final_awaiter {
+            bool await_ready() noexcept {
+                return false;
+            }
+
+            void await_suspend(handle_t h) noexcept {
+                auto& p = h.promise();
+                p.completed = true;
+
+                auto* cur = p.continuations.pop_all();
+
+                while (cur) {
+                    auto* next = cur->next;
+                    cur->next = nullptr;
+                    cur->prev = nullptr;
+                    cur->resume();
+                    cur = next;
+                }
+            }
+
+            void await_resume() noexcept {}
+        };
     };
 
-    struct join_awaiter {
-        future_t* coro;
+    struct join_awaiter : future_continuation {
+        future_t* fut = nullptr;
+        scheduler_t* waiter_sched = nullptr;
+        std::coroutine_handle<> waiter{};
 
-        explicit join_awaiter(future_t* c)
-            : coro(c) {}
+        join_awaiter() noexcept {
+            this->resume_fn = &join_awaiter::resume_impl;
+        }
+
+        explicit join_awaiter(future_t* f) noexcept : fut(f) {
+            this->resume_fn = &join_awaiter::resume_impl;
+        }
+
+        join_awaiter(const join_awaiter&) = delete;
+        join_awaiter& operator=(const join_awaiter&) = delete;
+
+        join_awaiter(join_awaiter&& other) = delete;
+        join_awaiter& operator=(join_awaiter&& other) = delete;
+
+        ~join_awaiter() {
+            cancel();
+        }
+
+        static void resume_impl(future_continuation* base) noexcept {
+            auto* self = static_cast<join_awaiter*>(base);
+
+            if (self->waiter && !self->waiter.done()) {
+                self->waiter_sched->spawn(self->waiter);
+            }
+        }
 
         bool await_ready() const noexcept {
-            return !coro->handle ||
-                   coro->handle.done() ||
-                   coro->handle.promise().completed;
+            return !fut || fut->is_ready();
         }
 
-        void await_suspend(std::coroutine_handle<> waiter) noexcept {
-            auto& p = coro->handle.promise();
+        bool await_suspend(std::coroutine_handle<> h) noexcept {
+            assert(fut);
+            assert(fut->handle);
 
-            if (!p.completed) {
-                p.join_awaiters.push(waiter);
-            } else {
-                p.sched->spawn(waiter);
-            }
+            waiter = h;
+            waiter_sched = &current_scheduler();
+
+            fut->handle.promise().add_continuation(this);
+            return true;
         }
 
-        void await_resume() {
-            if (coro->handle && coro->handle.promise().exception) {
-                std::rethrow_exception(coro->handle.promise().exception);
+        T await_resume() {
+            assert(fut);
+            return fut->result();
+        }
+
+        void cancel() noexcept {
+            if (fut && fut->handle && this->linked) {
+                fut->handle.promise().remove_continuation(this);
             }
         }
     };
 
-    future_t() = default;
+    future_t() noexcept = default;
 
-    explicit future_t(std::coroutine_handle<promise_type> h)
-        : handle(h) {}
+    explicit future_t(handle_t h) noexcept : handle(h) {}
 
     ~future_t() {
-        if (handle) {
-            handle.destroy();
-        }
+        destroy();
     }
 
     future_t(const future_t&) = delete;
@@ -273,14 +256,22 @@ struct future_t<void> {
 
     future_t& operator=(future_t&& other) noexcept {
         if (this != &other) {
-            if (handle) {
-                handle.destroy();
-            }
-
+            destroy();
             handle = std::exchange(other.handle, {});
         }
-
         return *this;
+    }
+
+    auto operator co_await() noexcept {
+        return join();
+    }
+
+    join_awaiter join() noexcept {
+        return join_awaiter{this};
+    }
+
+    bool is_ready() const noexcept {
+        return !handle || handle.done() || handle.promise().completed;
     }
 
     void resume() {
@@ -289,46 +280,232 @@ struct future_t<void> {
         }
     }
 
-    join_awaiter join() noexcept {
-        return join_awaiter{this};
+    T result() {
+        assert(handle);
+
+        auto& p = handle.promise();
+
+        if (p.exception) {
+            std::rethrow_exception(p.exception);
+        }
+
+        assert(p.value.has_value());
+        return std::move(*p.value);
+    }
+
+    void destroy() noexcept {
+        if (handle) {
+            handle.destroy();
+            handle = {};
+        }
+    }
+
+private:
+    handle_t handle = {};
+};
+
+template<>
+class future_t<void> {
+public:
+    struct promise_type;
+    using handle_t = std::coroutine_handle<promise_type>;
+
+    struct promise_type {
+        scheduler_t* sched = nullptr;
+        bool completed = false;
+        std::exception_ptr exception = nullptr;
+        future_continuation_list continuations;
+
+        promise_type() noexcept {
+            sched = &current_scheduler();
+        }
+
+        future_t get_return_object() noexcept {
+            return future_t{handle_t::from_promise(*this)};
+        }
+
+        std::suspend_always initial_suspend() noexcept {
+            return {};
+        }
+
+        auto final_suspend() noexcept {
+            return final_awaiter{};
+        }
+
+        void return_void() noexcept {}
+
+        void unhandled_exception() noexcept {
+            exception = std::current_exception();
+        }
+
+        auto yield_value(manual_sched_t) noexcept {
+            return std::suspend_always{};
+        }
+
+        auto yield_value(auto_sched_t) noexcept {
+            auto h = handle_t::from_promise(*this);
+            sched->spawn(h);
+            return std::suspend_always{};
+        }
+
+        void add_continuation(future_continuation* cont) noexcept {
+            assert(cont);
+
+            if (completed) {
+                cont->resume();
+                return;
+            }
+
+            continuations.push_front(cont);
+        }
+
+        void remove_continuation(future_continuation* cont) noexcept {
+            continuations.remove(cont);
+        }
+
+        struct final_awaiter {
+            bool await_ready() noexcept {
+                return false;
+            }
+
+            void await_suspend(handle_t h) noexcept {
+                auto& p = h.promise();
+                p.completed = true;
+
+                auto* cur = p.continuations.pop_all();
+
+                while (cur) {
+                    auto* next = cur->next;
+                    cur->next = nullptr;
+                    cur->prev = nullptr;
+                    cur->resume();
+                    cur = next;
+                }
+            }
+
+            void await_resume() noexcept {}
+        };
+    };
+
+    struct join_awaiter : future_continuation {
+        future_t* fut = nullptr;
+        scheduler_t* waiter_sched = nullptr;
+        std::coroutine_handle<> waiter{};
+
+        join_awaiter() noexcept {
+            this->resume_fn = &join_awaiter::resume_impl;
+        }
+
+        explicit join_awaiter(future_t* f) noexcept : fut(f) {
+            this->resume_fn = &join_awaiter::resume_impl;
+        }
+
+        join_awaiter(const join_awaiter&) = delete;
+        join_awaiter& operator=(const join_awaiter&) = delete;
+
+        join_awaiter(join_awaiter&& other) = delete;
+        join_awaiter& operator=(join_awaiter&& other) = delete;
+
+        ~join_awaiter() {
+            cancel();
+        }
+
+        static void resume_impl(future_continuation* base) noexcept {
+            auto* self = static_cast<join_awaiter*>(base);
+
+            if (self->waiter && !self->waiter.done()) {
+                self->waiter_sched->spawn(self->waiter);
+            }
+        }
+
+        bool await_ready() const noexcept {
+            return !fut || fut->is_ready();
+        }
+
+        bool await_suspend(std::coroutine_handle<> h) noexcept {
+            assert(fut);
+            assert(fut->handle);
+
+            waiter = h;
+            waiter_sched = &current_scheduler();
+
+            fut->handle.promise().add_continuation(this);
+            return true;
+        }
+
+        void await_resume() {
+            assert(fut);
+            fut->result();
+        }
+
+        void cancel() noexcept {
+            if (fut && fut->handle && this->linked) {
+                fut->handle.promise().remove_continuation(this);
+            }
+        }
+    };
+
+    future_t() noexcept = default;
+
+    explicit future_t(handle_t h) noexcept : handle(h) {}
+
+    ~future_t() {
+        destroy();
+    }
+
+    future_t(const future_t&) = delete;
+    future_t& operator=(const future_t&) = delete;
+
+    future_t(future_t&& other) noexcept
+        : handle(std::exchange(other.handle, {})) {}
+
+    future_t& operator=(future_t&& other) noexcept {
+        if (this != &other) {
+            destroy();
+            handle = std::exchange(other.handle, {});
+        }
+        return *this;
     }
 
     auto operator co_await() noexcept {
         return join();
     }
 
-    std::coroutine_handle<promise_type> handle = nullptr;
+    join_awaiter join() noexcept {
+        return join_awaiter{this};
+    }
+
+    bool is_ready() const noexcept {
+        return !handle || handle.done() || handle.promise().completed;
+    }
+
+    void resume() {
+        if (handle && !handle.done()) {
+            handle.promise().sched->spawn(handle);
+        }
+    }
+
+    void result() {
+        assert(handle);
+
+        auto& p = handle.promise();
+
+        if (p.exception) {
+            std::rethrow_exception(p.exception);
+        }
+    }
+
+    void destroy() noexcept {
+        if (handle) {
+            handle.destroy();
+            handle = {};
+        }
+    }
+
+private:
+    handle_t handle = {};
 };
 
 
-
-//
-// /**************************** 异步封装 ************************************/
-// template<typename F>
-// requires std::is_same_v<std::invoke_result_t<F>, future_t>
-// future_t async(F&& fn) {
-// 	auto coro = fn();
-// 	coro.resume();
-// 	return coro;
-// }
-//
-// template<typename F>
-// requires std::is_same_v<std::invoke_result_t<F>, void>
-// future_t async(F&& fn) {
-// 	fn();
-// 	return future_t{};
-// }
-//
-// template<typename F>
-// future_t& async(F& coro) {
-// 	coro.resume();
-// 	return coro;
-// }
-//
-// template<typename F>
-// future_t async(F&& coro) {
-// 	coro.resume();
-// 	return coro;
-// }
 
 }

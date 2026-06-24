@@ -67,7 +67,13 @@ public:
             static_cast<int>(ms % 1000)
         );
     }
+    HighPerfClock() {
+        start();
+    }
 
+    ~HighPerfClock() {
+        stop();
+    }
 private:
     static uint64_t real_now_ms() {
         using namespace std::chrono;
@@ -82,7 +88,7 @@ private:
     inline static std::thread worker_{};
 };
 
-
+inline HighPerfClock clock_ = HighPerfClock();
 
 
 // struct TimeFmt{

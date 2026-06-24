@@ -7,7 +7,7 @@ TEST(multi_thread,sync) {
 	std::unique_ptr<int> a(new int(1));
 	std::thread t1([&](){
 		while (true) {
-			SLEEP_MS(2);
+			// SLEEP_MS(2);
 			flag.store(true,std::memory_order_acquire);
 			b.fetch_add(1,std::memory_order_relaxed);
 			++*a ;
@@ -15,9 +15,9 @@ TEST(multi_thread,sync) {
 		}
 		SLOG<<"线程1结束";
 	});
-	SLEEP_MS(1);
+	// SLEEP_MS(1);
 	while (true) {
-		SLEEP_MS(2);
+		// SLEEP_MS(2);
 		if (flag.load(std::memory_order_relaxed)) {
 			exit(-2);
 		}

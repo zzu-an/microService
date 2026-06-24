@@ -173,6 +173,7 @@ add_executable(microtest ${util_var} ${log_var} ${coro_var}
         test/thread_transfer.cc
         test/routes_reg.cc
 #        test/log.cc
+        test/log_test.cc
         third/refl/refl.hpp
         third/refl/reflectToString.hh
         pool/thread/thread_pool.hh

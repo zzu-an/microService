@@ -89,7 +89,7 @@ public:
     }
 };
 
-# define M_SPSCSIZE 8
+# define M_SPSCSIZE 16
 
 template<size_t N=M_SPSCSIZE>
 class SpscByteQueue {
@@ -273,8 +273,8 @@ public:
 
     static constexpr size_t HEADER_SIZE = sizeof(Header);
 
-    size_t read_t; // 读者 批量处理用的
-    size_t write_cache;
+    size_t read_t{0}; // 读者 批量处理用的
+    size_t write_cache{0};
     // 原子变量的缓存 生产者用，消费者不能用
     size_t write_t{0};
     size_t read_cache{0};
@@ -293,23 +293,29 @@ template<size_t N=M_SPSCSIZE>
 class GlogalQueue {
 public:
     static SpscByteQueue<N>* register_buffer() {
-        std::lock_guard lck(mtx);
         auto* t = new SpscByteQueue<N>();
-        log_queue.push_back(t);
+        {
+            std::lock_guard lck(mtx);
+            log_queue.push_back(t);
+        }
+        // 防止指令前移
+        _new_thread_flag.store(true,std::memory_order::release);
         return t;
     }
 
-    static void sync_queue() {
+    static GlogalQueue* sync_queue() {
         std::lock_guard lck(mtx);
+        _new_thread_flag.store(false,std::memory_order::relaxed);
+        return instance();
     }
 
-    static GlogalQueue& instance() {
-        static GlogalQueue q;
+    static GlogalQueue* instance() {
+        static auto* q = new GlogalQueue();
         return q;
     }
 
 public:
     inline static std::mutex mtx;
-
+    inline static std::atomic<bool> _new_thread_flag{false};
     inline static std::vector<SpscByteQueue<N>*> log_queue;
 };
