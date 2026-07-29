@@ -14,7 +14,7 @@
 #include <optional>
 #include <utility>
 #include <cassert>
-
+#include "pool/thread/thread_context.hh"
 
 namespace coro{
 
@@ -40,6 +40,15 @@ struct future_continuation {
         }
     }
 };
+
+// template<typename T>
+// struct future_continuation_lazy:public future_continuation {
+//     future_t * fut = nullptr;
+//     scheduler_t* waiter_sched = nullptr;
+//     std::coroutine_handle<> waiter{};
+//
+//
+// };
 
 struct future_continuation_list {
     future_continuation* head = nullptr;
@@ -110,7 +119,7 @@ public:
         future_continuation_list continuations;
 
         promise_type() noexcept {
-            sched = &current_scheduler();
+            sched = get_running_context()->sched;
         }
 
         future_t get_return_object() noexcept {
@@ -222,7 +231,7 @@ public:
             assert(fut->handle);
 
             waiter = h;
-            waiter_sched = &current_scheduler();
+            waiter_sched = get_running_context()->sched;
 
             fut->handle.promise().add_continuation(this);
             return true;
@@ -317,7 +326,7 @@ public:
         future_continuation_list continuations;
 
         promise_type() noexcept {
-            sched = &current_scheduler();
+            sched = get_running_context()->sched;
         }
 
         future_t get_return_object() noexcept {
@@ -427,7 +436,7 @@ public:
             assert(fut->handle);
 
             waiter = h;
-            waiter_sched = &current_scheduler();
+            waiter_sched = get_running_context()->sched;
 
             fut->handle.promise().add_continuation(this);
             return true;

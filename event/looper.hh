@@ -11,14 +11,15 @@
 #include <netinet/in.h>
 
 #include "epoll.hh"
-#include "timer/time_util.hh"
 #include "socket/acceptor.hh"
 #include "log/log_interface.hh"
 #include "socket/connection.hh"
+#include "socket/timer.hh"
 // auto server_ = Acceptor("127.0.0.1",port);
 // if (!server_.listen()) throw std::runtime_error("端口监听失败");
 
 
+/// NOTE: Timer timer;会自动初始化一次 然后 自己调用timer = Timer();移动构造一次
 class Looper {
 public:
     Looper(Acceptor* server):server_(server){}
@@ -30,9 +31,13 @@ public:
             if (!server_->listen_status()) throw std::runtime_error("服务器没开启监听");
             poller_.add(server_->fd(),Handler::get_enableRead_event(false),server_);
         }
+
+        timer = new Timer();
+        poller_.add(timer->fd(),Handler::get_enableRead_event(),timer);
     }
 
     void event_loop() {
+        timer->set_timeout(Timer::next_timeout());
         int events_count = poller_.run();
         for (int i=0;i<events_count;i++) {
             auto event = poller_.get_event(i);
@@ -94,9 +99,10 @@ public:
                         }
                     }
                 }
-            }else if (type == Handler::FdType::event_fd) {
-                LOG_DEBUG("event from event_fd");
+            }else if (type == Handler::FdType::time_fd) {
+                LOG_DEBUG("event from time_fd");
 
+                timer->handle_timer_event();
             }else {
 
             }
@@ -107,6 +113,7 @@ public:
 private:
     Acceptor* server_;
     Epoller poller_;
+    Timer* timer{nullptr};
     int port_ = 12000;
     mem::ObjectPool conn_pool_{sizeof(Connection)};
 };

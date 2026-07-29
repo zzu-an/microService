@@ -11,6 +11,7 @@
 #include "log/log_interface.hh"
 #include "service/task.hh"
 #include "pool/memory/slice.hh"
+#include "timer/timer_util.hh"
 
 
 class atomTest:public AtomBase<atomTest> {
@@ -22,7 +23,7 @@ public:
         LOG_DEBUG("当前的slice:{},task_context: {}",s,task_context.Tostring());
 
         co_yield auto_sched_t{};
-
+        co_await sleep_ms(3000);
         co_return 41;
     };
 

@@ -98,12 +98,5 @@ struct manual_sched_t{};
 inline static constexpr auto_sched_t sched_t{};
 inline static constexpr manual_sched_t no_sched_t{};
 
-inline thread_local scheduler_t* tls_scheduler = nullptr;
-
-inline scheduler_t& current_scheduler() {
-    assert(tls_scheduler != nullptr);
-    return *tls_scheduler;
-}
-
 }
 

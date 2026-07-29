@@ -15,20 +15,21 @@ steady_clock::now()（time_point）：负责给定时器提供高精度的休眠
 #include <coroutine>
 #include <optional>
 
+#include "log/log_single_thread.h"
 #include "util/red_black.hh"
+using Clock = std::chrono::steady_clock;
+using TimePoint = Clock::time_point;
+
+struct TimerTask {
+    std::function<void()> callback;
+};
+struct TimerKey {
+    TimePoint expire_time;
+    std::uint64_t seq{0};
+};
 
 class TimerManager {
-    using Clock = std::chrono::steady_clock;
-    using TimePoint = Clock::time_point;
 
-    struct TimerTask {
-        std::coroutine_handle<> handle;
-    };
-
-    struct TimerKey {
-        TimePoint expire_time;
-        std::uint64_t seq{0};
-    };
 
     struct TimerKeyLess {
         bool operator()(const TimerKey& a, const TimerKey& b) const {
@@ -43,14 +44,23 @@ class TimerManager {
     std::uint64_t seq_ = 0;
 
 public:
-    void add_timer(TimePoint expire_time,TimerTask task) {
+
+
+    TimerKey add_timer(TimePoint expire_time,const TimerTask& task) {
+        SLOG<<"当前的seq:"<<seq_;
+        auto key = TimerKey{
+            .expire_time = expire_time,
+            .seq = seq_++,
+        };
         timers_.insert(
-            TimerKey{
-                .expire_time = expire_time,
-                .seq = seq_++,
-            },
+            key,
             task
         );
+        return key;
+    }
+
+    bool remove_timer(TimerKey key) {
+        return timers_.erase(key);
     }
 
     /// TODO:这里还能优化 std::vector<TimerTask>

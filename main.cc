@@ -9,7 +9,8 @@
 #include "routes/routes.hh"
 
 #include "third/refl/reflectToString.hh"
-
+#include "socket/timer.hh"
+#include "timer/timer_awaiter.hh"
 
 
 future_t<void> test() {
@@ -25,24 +26,31 @@ future_t<void> test() {
         "test"
     };
 
-    // scheduler_t::instance().run();
+
 
     LOG_DEBUG("准备获得响应");
     auto task = func(obj, ctx, std::move(slice));
     task.resume();
-    auto response = co_await task.join();
+    auto aw= task.join();
+    auto response = co_await timeout_awaiter(&aw,2000);
+    // get_running_context()->sched->run();
+    // get_running_context()->sched->run();
+    if (response.timeout()) {
+        LOG_DEBUG("超时了");
+        co_return;
+    }
+    LOG_DEBUG("没有超时");
+    auto res = std::move(response.value).value();
 
-    // scheduler_t::instance().run();
-
-    if ( response.value->typeId()== TypeInfo<int>::id()) {
+    if ( res.value->typeId()== TypeInfo<int>::id()) {
         LOG_DEBUG("当前是int类型响应");
-        auto* result = dynamic_cast<Result<int>*>(response.value.get());
+        auto* result = dynamic_cast<Result<int>*>(res.value.get());
 
         if (result) {
             LOG_DEBUG("value={}", result->value);
         }
     }else {
-        LOG_DEBUG("当前的TypeId是:{}",int(response.value.get()->typeId()));
+        LOG_DEBUG("当前的TypeId是:{}",int(res.value.get()->typeId()));
     }
 
 }
@@ -50,14 +58,18 @@ future_t<void> test() {
 #include "event/looper.hh"
 
 int main() {
-
+    LOG_DEBUG("[1] 准备创建 Acceptor");
+    Acceptor server = Acceptor("127.0.0.1",9231);
+    LOG_DEBUG("[2] socket fd={}", server.fd());
+    if (!server.listen()) {
+        LOG_ERROR("[ERROR] listen 失败, errno={}: {}", errno, strerror(errno));
+        exit(-1);
+    }
 
     logger::init();
+    init_running_context(&server);
 
 
-    auto sched = new scheduler_t();
-    sched->set_thread_id(get_os_thread_id());
-    tls_scheduler =  sched;
 
     if (Routes::actions_.count("/ping")>0) {
         LOG_DEBUG("存在ping信号 ");
@@ -72,28 +84,19 @@ int main() {
     LOG_DEBUG("[B] test() resume 完成");
 
     LOG_DEBUG("[C] scheduler run #1");
-    current_scheduler().run();
+    get_running_context()->sched->run();
     LOG_DEBUG("[D] scheduler run #1 完成");
 
     LOG_DEBUG("[E] scheduler run #2");
-    current_scheduler().run();
+    get_running_context()->sched->run();
     LOG_DEBUG("[F] scheduler run #2 完成");
 
-    LOG_DEBUG("[1] 准备创建 Acceptor");
-    Acceptor server = Acceptor("127.0.0.1",9231);
-    LOG_DEBUG("[2] socket fd={}", server.fd());
-    if (!server.listen()) {
-        LOG_ERROR("[ERROR] listen 失败, errno={}: {}", errno, strerror(errno));
-        exit(-1);
-    }
-    LOG_DEBUG("[3] listen 成功");
-    auto looper = Looper(&server);
-    LOG_DEBUG("[4] Looper 创建完成");
-    looper.init();
+
     LOG_DEBUG("[5] init 完成, 进入事件循环");
     while (true) {
         LOG_DEBUG("[6] epoll_wait 等待中...");
-        looper.event_loop();
+        get_running_context()->looper->event_loop();
+        get_running_context()->sched->run();
     }
 
     // sleep(3);

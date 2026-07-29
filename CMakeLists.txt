@@ -31,6 +31,10 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # 必须放在前面
 
 #set(CMAKE_TOOLCHAIN_FILE "/home/an/vcpkg/scripts/buildsystems/vcpkg.cmake")
 
+#set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -rdynamic")
+
+
+
 
 # 指定 vcpkg toolchain 文件
 set(CMAKE_TOOLCHAIN_FILE "/home/an/vcpkg/scripts/buildsystems/vcpkg.cmake" CACHE FILEPATH "")
@@ -153,6 +157,10 @@ add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socke
         util/red_black.hh
         util/red_black.hh
         timer/timer_manager.hh
+        pool/thread/thread_context.hh
+        pool/thread/thread_context.cc
+        timer/timer_awaiter.hh
+        timer/timer_util.hh
 )
 
 add_dependencies(microservices run_codegen)
