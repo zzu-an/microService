@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "Business/atomTest.hh"
+#include "coro/future/Lazy.hh"
 #include "log/log_consumer.hh"
 #include "log/log_interface.hh"
 #include "pool/thread/thread_pool.hh"
@@ -14,7 +15,7 @@
 
 
 
-future_t<void> test() {
+Lazy<void> test() {
     auto slice =  mem::Slice(new mem::MemoryPool(),120);
     std::string body = "dwadwad";
     slice.append(body.c_str(),body.size());
@@ -46,7 +47,29 @@ future_t<void> test() {
 
 #include "event/looper.hh"
 
+
+Lazy<int> foo() {
+    co_return 43;
+}
+
+Lazy<void> foo_(Executor::Context ctx) {
+    // auto result = co_await foo().coAwaitTry();
+    // if (result.hasError()) {
+    //     LOG_DEBUG("产生异常，异常信息:{}",exceptionToString(result.getException()));
+    // }else LOG_DEBUG("当前的结果是:{}",result.value());
+
+    auto ex = co_await CurrentExecutor{};
+    LOG_DEBUG("之前,{},{}",get_os_thread_id(),ctx->thread_id);
+    co_await switch_awaiter(ex,ctx);
+
+    LOG_DEBUG("之后,{}",get_os_thread_id());
+
+}
+
+
 int main() {
+
+
     LOG_DEBUG("[1] 准备创建 Acceptor");
     Acceptor server = Acceptor("127.0.0.1",9231);
     LOG_DEBUG("[2] socket fd={}", server.fd());
@@ -68,8 +91,19 @@ int main() {
     }
 
     LOG_DEBUG("[A] 开始执行 test()");
-    auto fut = test();
-    fut.resume();
+    auto* t = Worker::CreateWorker();
+    auto* t1 = Worker::CreateWorker();
+    auto* t2 = Worker::CreateWorker();
+    auto* t3 = Worker::CreateWorker();
+    auto* _1 = Worker::CreateWorker();
+    auto* _2 = Worker::CreateWorker();
+    auto* _3 = Worker::CreateWorker();
+    auto* _4 = Worker::CreateWorker();
+
+
+    LOG_DEBUG("t2_id:{}",t2->thread_id);
+    foo_(_3).via(&global_workers).detach();
+
     LOG_DEBUG("[B] test() resume 完成");
 
     LOG_DEBUG("[C] scheduler run #1");

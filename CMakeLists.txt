@@ -111,7 +111,12 @@ add_custom_target(run_codegen
 )
 
 set(GENERATED_SRC
-        ${GENERATED_DIR}/all_routes.cpp)
+        ${GENERATED_DIR}/all_routes.cpp
+        coro/future/schedule_to_executor.hh
+        util/Condition.hh
+        coro/future/sync_future.hh
+        coro/future/sync_return.hh
+        pool/thread/thread_define.hh)
 
 
 add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socket_var}
@@ -217,4 +222,6 @@ target_compile_options(microtest PRIVATE
 #        claude/pool/slice_chance.hh
 #        claude/pool/spsc_queue.hh
 #        claude/pool/example.cpp)
-#target_include_directories(claude_pool PRIVATE ${CMAKE_SOURCE_DIR}/claude/pool)
+#targetinclude_directories(claude_pool PRIVATE ${CMAKE_SOURCE_DIR}/claude/pool)
+
+#add_subdirectory(coro/future)

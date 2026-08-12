@@ -100,7 +100,7 @@ public:
                     }
                 }
             }else if (type == Handler::FdType::time_fd) {
-                LOG_DEBUG("event from time_fd");
+                // LOG_DEBUG("event from time_fd");
 
                 timer->handle_timer_event();
             }else {

@@ -32,8 +32,6 @@ struct RuntimeContext {
     RuntimeContext& operator=(const RuntimeContext&) = delete;
 };
 
-
-
 inline thread_local RuntimeContext* tls_ctx = nullptr;
 
 inline void init_running_context(Acceptor* acceptor = nullptr) {
@@ -44,8 +42,9 @@ inline RuntimeContext* get_running_context() {
     assert(tls_ctx!=nullptr);
     return tls_ctx;
 }
-
 inline void destroy_running_context() {
     delete tls_ctx;
     tls_ctx = nullptr;
 }
+
+

@@ -10,11 +10,25 @@
 #include <queue>
 #include <stdexcept>
 #include <utility>
-#include "log/log_single_thread.h"
+
 #include "util/lock_free_queue.hh"
 #include "util/thread_impl.hh"
 
+#include <atomic>
 
+class Spinlock {
+    std::atomic_flag flag = ATOMIC_FLAG_INIT; // 初始化为未锁定状态
+public:
+    void lock() {
+        while (flag.test_and_set(std::memory_order_acquire)) {
+            // 自旋等待，直到获取锁成功
+        }
+    }
+
+    void unlock() {
+        flag.clear(std::memory_order_release);
+    }
+};
 
 /*
  * 调度器
@@ -49,6 +63,7 @@ public:
 		if (os_thread_id == os_thread_id_) {
 			spawn(handle);
 		}else {
+		    std::cout << "异步调用了"<<get_os_thread_id() <<" "<< os_thread_id <<" " << os_thread_id_ <<std::endl;
 			spawn_concurrent(handle);
 		}
 	}
@@ -97,6 +112,7 @@ struct auto_sched_t {};
 struct manual_sched_t{};
 inline static constexpr auto_sched_t sched_t{};
 inline static constexpr manual_sched_t no_sched_t{};
+
 
 }
 

@@ -172,3 +172,4 @@ TEST(coro,concurrent_spawn1) {
 	LOG<<"完成";
 	while (true){}
 }
+

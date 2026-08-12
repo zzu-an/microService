@@ -1,41 +1,52 @@
 #pragma once
 
-#include <thread>
-#include "coro/executor/schedule.hh"
-#include "event/looper.hh"
-#include "thread_context.hh"
+#include "thread_define.hh"
+#include "coro/future/Executor.hh"
 
-
-
-
-
-class TaskThread {
-public:
-    TaskThread()= default;
-
-    void start(Acceptor* acceptor=nullptr) {
-        thread_ = std::thread([acceptor]() {
-            init_running_context(acceptor);
-            looper();
-        });
+// 中心拥有对象 线程使用对象 这样线程死了 对象声明周期还在
+struct Worker : Executor{
+    static Context CreateWorker(){
+        const auto t = new TaskThread();
+        t->start();
+        _threads.push_back(t);
+        return t->get_context();
     }
 
-    void stop(){}
+    bool schedule(Func func, Duration dur, uint64_t schedule_info,Slot *slot) override {
+        auto idx = count.fetch_add(1) % _threads.size();
+        TaskThread* t = _threads[idx];
+        auto* ctx =  t->get_context();
+        /// TODO: 延迟时间实现
+        /// TODO: Slot提前结束等待 开始执行
+        return _sche_(std::move(func),ctx);
+    };
 
-    static void looper() {
-        while (true) {
-            tls_ctx->sched->run();
-            tls_ctx->looper->event_loop();  // 单次运行 这里可能会阻塞 因为epoll_wait
+    static bool _sche_(Func func,Context ctx) {
+        LOG_DEBUG("sche,{},{},{}",get_os_thread_id(),tls_ctx->thread_id,ctx->thread_id);
+        auto detached = DetachedTask::make_detached(std::move(func));
+        /// TODO: 延迟时间实现
+        /// TODO: Slot提前结束等待 开始执行
+        if (ctx==NULLCTX || ctx->thread_id==tls_ctx->thread_id) {
+            tls_ctx->sched->spawn(
+                detached.release()
+            );
+        }else {
+            LOG_DEBUG("asche,{},{},{}",get_os_thread_id(),tls_ctx->thread_id,ctx->thread_id);
+            ctx->sched->spawn(detached.release(),tls_ctx->thread_id);
         }
+        return true;
     }
 
-    ~TaskThread() {
-        stop();
-        destroy_running_context();
-        if (thread_.joinable()) {
-            thread_.join();
-        }
+    bool checkin(Func func, Context ctx, ScheduleOptions opts) override {
+        return _sche_(std::move(func),ctx);
     }
 
-    std::thread thread_;
+
+    std::atomic<uint64_t> count;
+    inline static std::vector<TaskThread*> _threads;
 };
+
+
+
+
+static auto global_workers = Worker();

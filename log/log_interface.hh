@@ -10,7 +10,7 @@
 #include <string>
 
 #include "log_producer.hh"
-#include "log/format.hh"
+#include "format.hh"
 #include <unordered_map>
 #include <vector>
 #include "timer/time_util.hh"
