@@ -74,6 +74,7 @@ public:
             }else if (type == Handler::FdType::client_fd){
                 auto* conn = static_cast<Connection*>(event.data.ptr);
                 LOG_DEBUG("Connection[{}] receive message",conn->fd());
+
                 uint32_t events = event.events;
                 if (events & EPOLLIN) {
                     conn->notify_readable();

@@ -19,8 +19,21 @@ enum class IoStatus {
 };
 
 struct IoResult {
-    IoStatus status;
+    IoStatus status = IoStatus::Error;
     std::size_t bytes = 0;
+    std::string ToString() const {
+        std::string result;
+        switch (status) {
+            case IoStatus::Ok:        result = "Ok"; break;
+            case IoStatus::WantRead:  result = "WantRead"; break;
+            case IoStatus::WantWrite: result = "WantWrite"; break;
+            case IoStatus::Closed:    result = "Closed"; break;
+            case IoStatus::Error:     result = "Error"; break;
+        }
+        result += ", bytes=" + std::to_string(bytes);
+        return result;
+    }
+
 };
 
 class Transport {

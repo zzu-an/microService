@@ -25,6 +25,13 @@ public:
     // 关闭监听fd
     void close();
 
+    std::string getIp() {
+        return ip_;
+    }
+    uint16_t getPort() const {
+        return port_;
+    }
+
     [[nodiscard]] bool listen_status() const {
         return listening_;
     }

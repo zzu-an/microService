@@ -34,11 +34,16 @@ class Epoller;
 
 size_t constexpr SingleMessageSize = 1024;
 
+
+
+
 /// 对socket文件描述符的封装
 /// 网络层 这里要对连接进行复用 不能直接回收
 class Connection : public Handler {
 public:
-    enum State { Disconnected, Connecting, Connected, Disconnecting ,Error}; // Error之后要清理状态 然后转为Disconnected
+    enum class ConnState { Connecting, Connected, Closing ,Closed}; // Error之后要清理状态 然后转为Disconnected
+    enum class ReadState {Open,Eof,Error};
+    enum class WriteState {Open,Shutdown,Error};
 
     struct SocketCfg {
         int port_;
@@ -61,7 +66,8 @@ public:
     }
 
     bool setReadHandle(std::coroutine_handle<> h) {
-        if (readAwaiter_) AS_UNLIKELY{
+
+        if (readAwaiter_ ) AS_UNLIKELY{
             return false;
         }else {
             readAwaiter_ = h;
@@ -80,6 +86,7 @@ public:
     void enabled_read_event(std::coroutine_handle<> h) ;
 
     void notify_readable() {
+        logicAssert(static_cast<bool>(readAwaiter_),"这里被恢复的读句柄不能为空啊");
         const auto h = std::exchange(readAwaiter_,{});
         tls_ctx->sched->spawn(h);
     }
@@ -100,48 +107,128 @@ public:
         if (write_h) tls_ctx->sched->spawn(write_h);
     }
 
+    struct PendingState {
+        std::coroutine_handle<> handle;
+        std::span<std::byte> buf{};
+        Try<size_t> result;
+        bool active; // 是否有协程等待
+    };
+
+
+
+    void handleReadEvent() {
+        auto& op = pending_read_;
+        if (!op.active) {
+            // 当前没有等待协程
+            return;
+        }
+        auto r = transport_->TryRead(op.buf);
+        switch (r.status) {
+            case IoStatus::Ok: {
+                op.result.emplace(r.bytes);
+                op.active = false;
+                auto h = std::exchange(op.handle,std::coroutine_handle<>{});
+                if (h)h.resume();
+                return;
+            }
+            case IoStatus::Closed: {
+                op.result.emplace(0);
+                op.active = false;
+                auto h = std::exchange(op.handle,std::coroutine_handle<>{});
+                if (h)h.resume();
+                return;
+            }
+            case IoStatus::WantRead:
+                // epoll 通知 EAGAIN 此时不能恢复协程
+                return;
+            case IoStatus::WantWrite:
+                logicAssert(false,"read operation WantWrite not implemented");
+                return;
+            case IoStatus::Error: {
+                op.result.setException(std::make_exception_ptr(std::runtime_error("io出错")));
+                op.active = false;
+                auto h = std::exchange(op.handle,std::coroutine_handle<>{});
+                if (h)h.resume();
+                return;
+            }
+        }
+    }
 
     struct WriteAwaiter {
 
     };
 
-    Lazy<size_t> read(std::span<std::byte> buf) {
-        assert(!transport_);
-        assert(!session_);
-        while (true) {
-            if (state_==Error) co_return 0;
-
-            auto r = transport_->TryRead(buf);
-            switch (r.status) {
-                case IoStatus::Ok:
-                    co_return r.bytes;
-                case IoStatus::WantRead:
-                    co_await ReadAwaiter(*this);
-                    break;
-                case IoStatus::WantWrite:
-                    logicAssert(false,"not impl");
-                    break;
-                case IoStatus::Closed:
-                    co_return 0;
-                case IoStatus::Error:
-                    throw std::runtime_error("io读取出错!");
-            }
-        }
-    }
-
 public:
     uint32_t events_;	// epoll监听的事件
     uint32_t eventsRes_;// epoll_wait 返回的就绪事件
-    State state_;		// 文件描述符的状态
+    ConnState conn_state_;		// 文件描述符的状态
+    ReadState read_state_;
+
     SocketCfg cfg_;		// channel的配置
 
     std::coroutine_handle<> readAwaiter_;
     std::coroutine_handle<> writeAwaiter_;
     Buffer input_;
     Buffer output_;
+    PendingState pending_read_;
     std::unique_ptr<Transport> transport_;
     std::unique_ptr<Session> session_;
 };
 
 
 
+struct ConnectionReadAwaiter {
+    ConnectionReadAwaiter(Connection& conn,std::span<std::byte> buf):conn_(conn),buf_(buf){}
+
+    auto coAwait(Executor*) {
+        return std::move(*this);
+    }
+
+    bool await_ready() {
+        auto r = conn_.transport_->TryRead(buf_);
+        LOG_DEBUG("当前的状态是: {},{} ",static_cast<int>(r.status),r.bytes);
+
+        switch (r.status) {
+            case IoStatus::Ok:
+                conn_.pending_read_.result.emplace(r.bytes);
+                return true;
+
+            case IoStatus::Closed:
+                conn_.pending_read_.result.emplace(0);
+                return true;
+
+            case IoStatus::WantRead:
+                // 当前没数据，需要进入 epoll
+                return false;
+
+            case IoStatus::WantWrite:
+                logicAssert(false, "read WantWrite not implemented");
+                return false;
+
+            case IoStatus::Error:
+                throw std::runtime_error("io读取出错!");
+        }
+    }
+
+    void await_suspend(std::coroutine_handle<> h) {
+        auto& op = conn_.pending_read_;
+        // BUG: 怎么检测 是否有多个协程等待同一个conn
+        logicAssert(!op.active,"多个协程等待同一个conn 目前不允许");
+        op.handle = h;
+        op.buf = buf_;
+        op.result.emplace(0);
+        op.active = true;
+        conn_.enabled_read_event(h);
+    }
+
+    size_t await_resume() {
+        auto& op = conn_.pending_read_;
+        if (op.result.hasError()) {
+            std::rethrow_exception(op.result.getException());
+        }
+        return op.result.value();
+    }
+private:
+    Connection& conn_;
+    std::span<std::byte> buf_;
+};

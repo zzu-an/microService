@@ -72,52 +72,22 @@ Lazy<void> foo_(Executor::Context ctx) {
 
 
 int main() {
-
-
-    LOG_DEBUG("[1] 准备创建 Acceptor");
     Acceptor server = Acceptor("127.0.0.1",9231);
-    LOG_DEBUG("[2] socket fd={}", server.fd());
+
     if (!server.listen()) {
         LOG_ERROR("[ERROR] listen 失败, errno={}: {}", errno, strerror(errno));
         exit(-1);
     }
+    LOG_INFO("服务监听 {}:{}",server.getIp(),static_cast<uint64_t>(server.getPort()));
 
     logger::init();
     init_running_context(&server);
 
-
-
-    if (Routes::actions_.count("/ping")>0) {
-        LOG_DEBUG("存在ping信号 ");
-    }else {
-        LOG_DEBUG("不存在ping信号");
-        exit(-1);
-    }
-
-    LOG_DEBUG("[A] 开始执行 test()");
-    auto* t = Worker::CreateWorker();
-    auto* t1 = Worker::CreateWorker();
-
-    foo_(t1).via(&global_workers).detach();
-
-    LOG_DEBUG("[B] test() resume 完成");
-
-    LOG_DEBUG("[C] scheduler run #1");
-    get_running_context()->sched->run();
-    LOG_DEBUG("[D] scheduler run #1 完成");
-
-    LOG_DEBUG("[E] scheduler run #2");
-    get_running_context()->sched->run();
-    LOG_DEBUG("[F] scheduler run #2 完成");
-
-
-    LOG_DEBUG("[5] init 完成, 进入事件循环");
     while (true) {
         // LOG_DEBUG("[6] epoll_wait 等待中...");
         get_running_context()->looper->event_loop();
         get_running_context()->sched->run();
     }
 
-    // sleep(3);
 }
 

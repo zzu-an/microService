@@ -39,35 +39,15 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="通信测试">
-      <change afterPath="$PROJECT_DIR$/analysis/Buffer.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/analysis/http_parse.h" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/analysis/session/http1_session.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/analysis/session/session.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/analysis/transmit/tcp_transport.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/analysis/transmit/transport.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/coro/future/connection.hh" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/doc/模板显式实例化.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/socket/connection.cc" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/analysis/http_test.cc" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/timer/timer.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/deployment.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/deployment.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Business/atomBase.hh" beforeDir="false" afterPath="$PROJECT_DIR$/Business/atomBase.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Business/atomTest.hh" beforeDir="false" afterPath="$PROJECT_DIR$/Business/atomTest.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coro/executor/schedule.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/executor/schedule.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coro/future/Collect.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/future/Collect.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coro/future/Lazy.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/future/Lazy.hh" afterDir="false" />
+    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="协议接入完成">
+      <change beforePath="$PROJECT_DIR$/analysis/session/http1_session.hh" beforeDir="false" afterPath="$PROJECT_DIR$/analysis/session/http1_session.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/analysis/transmit/transport.hh" beforeDir="false" afterPath="$PROJECT_DIR$/analysis/transmit/transport.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/coro/future/connection.hh" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/event/looper.hh" beforeDir="false" afterPath="$PROJECT_DIR$/event/looper.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/log/log_interface.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_interface.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main.cc" beforeDir="false" afterPath="$PROJECT_DIR$/main.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pool/thread/thread_context.hh" beforeDir="false" afterPath="$PROJECT_DIR$/pool/thread/thread_context.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pool/thread/thread_pool.hh" beforeDir="false" afterPath="$PROJECT_DIR$/pool/thread/thread_pool.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/routes/routes.hh" beforeDir="false" afterPath="$PROJECT_DIR$/routes/routes.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/socket/acceptor.hh" beforeDir="false" afterPath="$PROJECT_DIR$/socket/acceptor.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/socket/connection.cc" beforeDir="false" afterPath="$PROJECT_DIR$/socket/connection.cc" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/socket/connection.hh" beforeDir="false" afterPath="$PROJECT_DIR$/socket/connection.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/socket/timer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/socket/timer.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/timer/timer_awaiter.hh" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/timer/timer_util.hh" beforeDir="false" afterPath="$PROJECT_DIR$/timer/timer_util.hh" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -520,7 +500,15 @@
       <option name="project" value="LOCAL" />
       <updated>1786414025050</updated>
     </task>
-    <option name="localTasksCounter" value="13" />
+    <task id="LOCAL-00013" summary="协议接入完成">
+      <option name="closed" value="true" />
+      <created>1786690972724</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1786690972724</updated>
+    </task>
+    <option name="localTasksCounter" value="14" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
