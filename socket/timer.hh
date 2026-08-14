@@ -6,22 +6,27 @@
 #include "util/func_stack.hh"
 
 
-long constexpr MaxTimeoutMs = 500;
-
+long constexpr MaxTimeoutMs = 1'000;
+inline thread_local bool timer_ready_flag_timeout_statue = false;
 class Timer : public Handler {
 public:
-    Timer(int fd=-1):Handler() {
-
-        if (fd<0) {
-            LOG_FATAL("非法fd:{}输入",fd);
-            // print_backtrace();
-            fd = ::timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC);
-            if (fd<0) {
-                throw std::runtime_error("无法分配定时器fd");
-            }
+    // 自动创建 fd
+    Timer() : Handler() {
+        fd_ = ::timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC);
+        if (fd_ < 0) {
+            throw std::runtime_error("无法分配定时器fd");
         }
-        fd_ = fd;
-        LOG_DEBUG("当前的fd:{}",fd_);
+        LOG_DEBUG("自动创建fd:{}", fd_);
+        type_ = FdType::time_fd;
+    }
+
+    // 接管用户提供的 fd
+    explicit Timer(int fd) : Handler() {
+        if (fd < 0) {
+            throw std::runtime_error("非法fd: " + std::to_string(fd));
+        }
+        set_fd(fd);
+        LOG_DEBUG("接管外部fd:{}", fd_);
         type_ = FdType::time_fd;
     }
 
@@ -38,9 +43,11 @@ public:
      */
     static long next_timeout() {
         auto ms = tls_ctx->timer_manager.next_timeout();
-        if (ms.has_value()) {
-            return std::min(MaxTimeoutMs,ms.value().count());
+        if (ms.has_value() && ms.value().count() <= MaxTimeoutMs) {
+            timer_ready_flag_timeout_statue = false;
+            return ms.value().count();
         }else {
+            timer_ready_flag_timeout_statue = true;
             return MaxTimeoutMs;
         }
     }
@@ -73,6 +80,5 @@ public:
         // 读取成功后，执行过期的定时任务
         execute_expire_events();
     }
-
 
 };

@@ -13,6 +13,7 @@
 #include "./DetachedCoroutine.hh"
 #include "./Try.hh"
 #include "./ViaCoroutine.hh"
+#include "log/log_interface.hh"
 
 class LazyPromiseBase;
 template <typename T>
@@ -90,8 +91,8 @@ struct switch_awaiter {
 
     /// 声明自身具备 Executor 能力，避免被 coAwait 包装成 ViaAsyncAwaiter。
     /// 否则 ViaCoroutine 完成时会通过 FinalAwaiter 把协程 checkin 回原线程，
-    /// 导致 switch 切过去的线程又被切回来。
-    // auto coAwait(Executor*) { return *this; }
+    /// 导致 switch 切过去的线程又被切回来。 !!!!! 这是框架的善意之举 防止第三方协程无法被转换回原来线程
+    auto coAwait(Executor*) { return *this; }
 
     bool await_ready() const noexcept { return false; }
 

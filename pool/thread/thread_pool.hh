@@ -22,7 +22,7 @@ struct Worker : Executor{
     };
 
     static bool _sche_(Func func,Context ctx) {
-        LOG_DEBUG("sche,{},{},{}",get_os_thread_id(),tls_ctx->thread_id,ctx->thread_id);
+        // LOG_DEBUG("sche,{},{},{}",get_os_thread_id(),tls_ctx->thread_id,ctx->thread_id);
         auto detached = DetachedTask::make_detached(std::move(func));
         /// TODO: 延迟时间实现
         /// TODO: Slot提前结束等待 开始执行
@@ -31,7 +31,7 @@ struct Worker : Executor{
                 detached.release()
             );
         }else {
-            LOG_DEBUG("asche,{},{},{}",get_os_thread_id(),tls_ctx->thread_id,ctx->thread_id);
+            // LOG_DEBUG("asche,{},{},{}",get_os_thread_id(),tls_ctx->thread_id,ctx->thread_id);
             ctx->sched->spawn(detached.release(),tls_ctx->thread_id);
         }
         return true;

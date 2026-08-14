@@ -8,7 +8,7 @@
 #pragma once
 
 
-#include "../coro/future/future.hh"
+#include "coro/future/Lazy.hh"
 #include "atomDefine.hh"
 using namespace coro;
 

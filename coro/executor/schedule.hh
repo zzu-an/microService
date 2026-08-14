@@ -63,7 +63,7 @@ public:
 		if (os_thread_id == os_thread_id_) {
 			spawn(handle);
 		}else {
-		    std::cout << "异步调用了"<<get_os_thread_id() <<" "<< os_thread_id <<" " << os_thread_id_ <<std::endl;
+		    // std::cout << "异步调用了"<<get_os_thread_id() <<" "<< os_thread_id <<" " << os_thread_id_ <<std::endl;
 			spawn_concurrent(handle);
 		}
 	}
@@ -106,12 +106,12 @@ public:
     uint64_t os_thread_id_;
 };
 
-// 自动加入调度器 然后被调度
-struct auto_sched_t {};
-// 不加入调度器 需要手动resume
-struct manual_sched_t{};
-inline static constexpr auto_sched_t sched_t{};
-inline static constexpr manual_sched_t no_sched_t{};
+// // 自动加入调度器 然后被调度
+// struct auto_sched_t {};
+// // 不加入调度器 需要手动resume
+// struct manual_sched_t{};
+// inline static constexpr auto_sched_t sched_t{};
+// inline static constexpr manual_sched_t no_sched_t{};
 
 
 }

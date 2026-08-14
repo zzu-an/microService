@@ -58,6 +58,7 @@ aux_source_directory(log/ log_var)
 aux_source_directory(timer/ timer_var)
 aux_source_directory(coro/ coro_var)
 aux_source_directory(socket/ socket_var)
+aux_source_directory(analysis/ analysis_var)
 
 
 add_subdirectory(build)
@@ -116,10 +117,12 @@ set(GENERATED_SRC
         util/Condition.hh
         coro/future/sync_future.hh
         coro/future/sync_return.hh
-        pool/thread/thread_define.hh)
+        pool/thread/thread_define.hh
+        analysis/http_parse.h
+        analysis/transmit/transport.hh)
 
 
-add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socket_var}
+add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socket_var} ${analysis_var}
         log/format.hh
         util/thread_impl.hh
         log/log_interface.hh
@@ -166,6 +169,12 @@ add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socke
         pool/thread/thread_context.cc
         timer/timer_awaiter.hh
         timer/timer_util.hh
+        analysis/Buffer.hh
+        analysis/session/session.hh
+        analysis/session/http1_session.hh
+        analysis/transmit/tcp_transport.hh
+        coro/future/connection.hh
+        socket/connection.cc
 )
 
 add_dependencies(microservices run_codegen)
@@ -191,6 +200,7 @@ add_executable(microtest ${util_var} ${log_var} ${coro_var}
         third/refl/reflectToString.hh
         pool/thread/thread_pool.hh
         util/red_black.hh
+        test/analysis/http_test.cc
 )
 target_link_libraries(microtest PRIVATE GTest::gtest GTest::gtest_main pthread fmt::fmt)
 

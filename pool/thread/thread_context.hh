@@ -13,7 +13,7 @@
 #include "timer/timer_manager.hh"
 
 /// WARN: 当前 每个线程必须在开始的时候 制定使用的acceptor 而且 不能修改
-struct Looper;
+class Looper;
 namespace coro {
     struct scheduler_t;
 }

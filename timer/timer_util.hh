@@ -1,7 +1,7 @@
 #pragma once
 #include <chrono>
 #include "timer_manager.hh"
-#include "coro/future/future.hh"
+#include "coro/future/Lazy.hh"
 using namespace coro;
 
 
@@ -27,9 +27,13 @@ struct sleep_awaiter {
         );
     }
 
+    auto coAwait(Executor*) {
+        return std::move(*this);
+    }
+
     void await_resume() {}
 };
 
-inline sleep_awaiter sleep_ms(uint64_t ms) {
-    return {ms};
+inline Lazy<void> Sleep(uint64_t ms){
+    co_await sleep_awaiter(ms);
 }

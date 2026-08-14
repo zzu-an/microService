@@ -11,7 +11,6 @@
 
 #include "third/refl/reflectToString.hh"
 #include "socket/timer.hh"
-#include "timer/timer_awaiter.hh"
 
 
 
@@ -58,13 +57,18 @@ Lazy<void> foo_(Executor::Context ctx) {
     //     LOG_DEBUG("产生异常，异常信息:{}",exceptionToString(result.getException()));
     // }else LOG_DEBUG("当前的结果是:{}",result.value());
 
+    auto r = co_await foo();
+    LOG_TRACE("当前的结果是:{}",r);
     auto ex = co_await CurrentExecutor{};
     LOG_DEBUG("之前,{},{}",get_os_thread_id(),ctx->thread_id);
     co_await switch_awaiter(ex,ctx);
-
+    LOG_DEBUG("开始等待");
+    co_await Sleep(5000);
+    LOG_DEBUG("等待结束");
     LOG_DEBUG("之后,{}",get_os_thread_id());
-
+    test().start([](auto t3) {});
 }
+
 
 
 int main() {
@@ -93,16 +97,8 @@ int main() {
     LOG_DEBUG("[A] 开始执行 test()");
     auto* t = Worker::CreateWorker();
     auto* t1 = Worker::CreateWorker();
-    auto* t2 = Worker::CreateWorker();
-    auto* t3 = Worker::CreateWorker();
-    auto* _1 = Worker::CreateWorker();
-    auto* _2 = Worker::CreateWorker();
-    auto* _3 = Worker::CreateWorker();
-    auto* _4 = Worker::CreateWorker();
 
-
-    LOG_DEBUG("t2_id:{}",t2->thread_id);
-    foo_(_3).via(&global_workers).detach();
+    foo_(t1).via(&global_workers).detach();
 
     LOG_DEBUG("[B] test() resume 完成");
 

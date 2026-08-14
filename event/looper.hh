@@ -11,6 +11,8 @@
 #include <netinet/in.h>
 
 #include "epoll.hh"
+#include "analysis/session/http1_session.hh"
+#include "analysis/transmit/tcp_transport.hh"
 #include "socket/acceptor.hh"
 #include "log/log_interface.hh"
 #include "socket/connection.hh"
@@ -58,49 +60,34 @@ public:
                     }
                     auto* conn = conn_pool_.create<Connection>(cli_fd,cli_addr,port);
                     conn->set_client_attr();
+                    conn->set_session(std::make_unique<Http1Session>(Http1Session()));
+                    conn->set_transport(std::make_unique<TcpTransport>(TcpTransport(conn->fd())));
                     auto st = poller_.add(conn->fd(),Handler::get_enableRead_event(true),conn);
                     if (!st) {
                         close(cli_fd);
                         conn_pool_.destroy(conn);
                     }else {
                         LOG_INFO("{} 被进入连接",cli_addr);
+                        conn->session_->run(*conn).start([](auto&&){});
                     }
                 }
             }else if (type == Handler::FdType::client_fd){
                 auto* conn = static_cast<Connection*>(event.data.ptr);
                 LOG_DEBUG("Connection[{}] receive message",conn->fd());
-                
-                char buffer[1024];
-                while (true) {
-                    ssize_t n = recv(conn->fd(),buffer,1024,0);
-                    if (n>0) {
-                        std::string_view s(buffer,n);
-                        std::cout<<"收到消息:"<<s<<std::endl;
-                        LOG_INFO("{}",s);
-                    }else if (n==0) {
-                        // 这里只有断开连接才会到这里
-                        LOG_DEBUG("receive end!");
-                        poller_.del(conn->fd());
-                        close(conn->fd());
-                        conn_pool_.destroy(conn);
-                        break;
-                    }else {
-                        if (errno == EAGAIN || errno == EWOULDBLOCK) {
-                            // 当前没有数据可读 或者 即将阻塞 会进入这里
-                            break;
-                        }else if (errno == EINTR) {
-                            continue;
-                        }else {
-                            LOG_DEBUG("出现Error, errno={}", errno);
-                            poller_.del(conn->fd());
-                            close(conn->fd());
-                            conn_pool_.destroy(conn);
-                            break;
-                        }
-                    }
+                uint32_t events = event.events;
+                if (events & EPOLLIN) {
+                    conn->notify_readable();
+                }else if (events & EPOLLOUT) {
+                    conn->notify_writable();
+                }else if (events & (EPOLLERR | EPOLLHUP | EPOLLRDHUP)) {
+                    conn->notify_error();
+                }else {
+                    logicAssert(false,"not impl");
                 }
             }else if (type == Handler::FdType::time_fd) {
-                // LOG_DEBUG("event from time_fd");
+                if (!timer_ready_flag_timeout_statue) {
+                    LOG_TRACE("event from time_fd");
+                }
 
                 timer->handle_timer_event();
             }else {
@@ -109,6 +96,9 @@ public:
         }
     }
 
+    bool add_event(const int fd, const uint32_t events, void *ptr = nullptr) const {
+        return poller_.add(fd,events,ptr);
+    }
 
 private:
     Acceptor* server_;

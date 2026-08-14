@@ -10,7 +10,6 @@
 #include <array>
 #include <exception>
 #include <memory>
-#include <system_error>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -19,6 +18,127 @@
 #include "Try.hh"
 #include "countEvent.hh"
 #include "Lazy.hh"
+
+/*
+ *Note 变参构造学习
+// convert: 用 if constexpr 做编译期分支
+template <typename T>
+std::string convert(const T&) {
+    if constexpr (std::is_same_v<std::decay_t<T>, bool>) {
+        return "bool";
+    } else if constexpr (std::is_same_v<std::decay_t<T>, int>) {
+        return "int";
+    } else if constexpr (std::is_same_v<std::decay_t<T>, float>) {
+        return "float";
+    } else if constexpr (std::is_same_v<std::decay_t<T>, std::string>) {
+        return "string";
+    } else {
+        return "unknown";
+    }
+}
+
+
+template <typename ... Ts>
+struct Para{
+
+    using input_type = std::variant<Ts ...>;
+    Para(Ts ... v)
+    :_value(std::move(v)...){}
+
+    template<size_t ... index>
+    void func_impl(std::index_sequence<index ...>){
+        ([&](){
+            // input_type t = std::get<index>(_value);
+            auto& element = std::get<index>(_value);
+            // 构造 variant（隐式转换）
+            input_type t = element;
+            std::cout<< index <<" : "<< convert(element) <<" " << element <<std::endl;
+        }(),...);
+    }
+
+    void func(){
+        func_impl(std::make_index_sequence<sizeof...(Ts)>{});
+    }
+
+    std::vector<input_type> inputs;
+    std::tuple<Ts ...> _value;
+};
+
+
+
+
+
+// 相同类型不会报错 但是构造的时候 如果选择不出来 就报错 此时需制定构造位置
+// 读取也不会报错
+int main() {
+
+    std::variant<int,float> rr = 1;
+    switch (rr.index()) {
+        case 0:{
+            std::cout<< std::get<0>(rr) <<std::endl;
+            break;
+        }
+        case 1:{
+            std::cout<< std::get<1>(rr) <<std::endl;
+        }
+    }
+
+
+    Para<int,std::string,float> a = {1,"daw",1.2};
+    a.func();
+    return 0;
+}
+ */
+
+/*
+  ┌────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │          类型          │                                                             说明                                                              │
+  ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ CollectAnyResult<T>    │ collectAny 的结果包装，包含 _idx（完成的任务索引）和 _value（Try<T>），提供 index()、hasError()、getException()、value() 方法 │
+  ├────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ CollectAnyResult<void> │ void 特化版本                                                                                                                 │
+  └────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+  核心协程函数（均为 co_await 可用）
+
+  collectAll — 等待所有任务完成（单线程执行）
+
+  ┌────────────────────────────────────────┬─────────────────────────┐
+  │                  签名                  │        返回类型         │
+  ├────────────────────────────────────────┼─────────────────────────┤
+  │ collectAll(vector<LazyType<T>>)        │ Lazy<vector<Try<T>>>    │
+  ├────────────────────────────────────────┼─────────────────────────┤
+  │ collectAll(LazyType<Ts>...) (variadic) │ Lazy<tuple<Try<Ts>...>> │
+  └────────────────────────────────────────┴─────────────────────────┘
+
+  collectAllPara — 等待所有任务完成（并行执行，通过 executor 调度）
+
+  ┌────────────────────────────────────────────┬─────────────────────────┐
+  │                    签名                    │        返回类型         │
+  ├────────────────────────────────────────────┼─────────────────────────┤
+  │ collectAllPara(vector<LazyType<T>>)        │ Lazy<vector<Try<T>>>    │
+  ├────────────────────────────────────────────┼─────────────────────────┤
+  │ collectAllPara(LazyType<Ts>...) (variadic) │ Lazy<tuple<Try<Ts>...>> │
+  └────────────────────────────────────────────┴─────────────────────────┘
+
+  collectAny — 等待任意一个任务完成
+
+  ┌────────────────────────────────────────┬───────────────────────────┐
+  │                  签名                  │         返回类型          │
+  ├────────────────────────────────────────┼───────────────────────────┤
+  │ collectAny(vector<LazyType<T>>)        │ Lazy<CollectAnyResult<T>> │
+  ├────────────────────────────────────────┼───────────────────────────┤
+  │ collectAny(LazyType<Ts>...) (variadic) │ Lazy<variant<Try<Ts>...>> │
+  └────────────────────────────────────────┴───────────────────────────┘
+
+  collectAllWindowed — 分批等待，控制最大并发数（单线程）
+
+  collectAllWindowed(maxConcurrency, yield, vector<LazyType<T>>) → Lazy<vector<Try<T>>>
+
+  collectAllWindowedPara — 分批等待，控制最大并发数（并行）
+
+  collectAllWindowedPara(maxConcurrency, yield, vector<LazyType<T>>) → Lazy<vector<Try<T>>>
+ */
 
 /*
  * Copyright (c) 2022, Alibaba Group Holding Limited;
@@ -417,7 +537,7 @@ struct CollectAllAwaiter {
             if (Para == true && _input.size() > 1) {
                 if (exec != nullptr)
                     AS_LIKELY {
-                        exec->schedule_move_only(std::move(func));
+                        exec->schedule(std::move(func),{});
                         continue;
                     }
             }
@@ -589,7 +709,7 @@ struct CollectAllVariadicAwaiter {
 
                 if constexpr (Para == true && sizeof...(Ts) > 1) {
                     if (exec != nullptr)
-                        AS_LIKELY { exec->schedule_move_only(std::move(func)); }
+                        AS_LIKELY { exec->schedule(std::move(func),{}); }
                     else
                         AS_UNLIKELY { func(); }
                 } else {

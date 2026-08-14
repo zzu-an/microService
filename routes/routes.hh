@@ -9,10 +9,10 @@
 #pragma once
 
 #include <unordered_map>
-#include "../Business/atomDefine.hh"
-#include "../coro/future/future.hh"
-#include "../service/task.hh"
-#include "../pool/memory/slice.hh"
+#include "Business/atomDefine.hh"
+#include "coro/future/Lazy.hh"
+#include "service/task.hh"
+#include "pool/memory/slice.hh"
 
 using namespace coro;
 
@@ -22,7 +22,7 @@ struct FutureTraits;
 
 template<typename T>
 
-struct FutureTraits<future_t<T>> {
+struct FutureTraits<Lazy<T>> {
 
     using value_type = T;
 
@@ -33,11 +33,11 @@ class Routes {
 
 public:
 
-    using MemFunc = future_t<Response>(*)(void*, RequestContext&, mem::Slice&&);
+    using MemFunc = Lazy<Response>(*)(void*, RequestContext&, mem::Slice&&);
 
     template<typename T, auto Func>
 
-    static future_t<Response> invoke(void* obj, RequestContext& ctx, mem::Slice&& slice) {
+    static Lazy<Response> invoke(void* obj, RequestContext& ctx, mem::Slice&& slice) {
 
         using FutureRet = decltype(
 
@@ -52,16 +52,9 @@ public:
         );
 
         using Ret = typename FutureTraits<std::decay_t<FutureRet>>::value_type;
-
-        auto fut = (static_cast<T*>(obj)->*Func)(ctx, std::move(slice));
-
-        // 你的 future_t initial_suspend 是 suspend_always，
-
-        // 所以这里必须启动子协程
-
-        fut.resume();
-
-        Ret value = co_await fut;
+        // Lazy<response> 返回的这个结构体 但是没有执行
+        auto value = co_await (static_cast<T*>(obj)->*Func)(ctx, std::move(slice));
+        // Ret value;
 
         co_return Response{
 

@@ -19,7 +19,7 @@
 #include "byteSerialize.hh"
 #include "log_consumer.hh"
 
-inline static int FilterLogLevel = LogLevel_convert_int(LogLevel::DEBUG);
+inline static int FilterLogLevel = LogLevel_convert_int(LogLevel::TRACE);
 
 inline constexpr const char* get_filename(const char* path) {
 	// 找最后一个 '/' 或 '\'
