@@ -111,22 +111,3 @@ bool Handler::shutdown_write() const {
 bool Handler::shutdown_rdwr() const {
     return ::shutdown(fd_, SHUT_RDWR) == 0;
 }
-
-
-/// 监听可读
-uint32_t Handler::get_enableRead_event(bool ET) {
-    if (ET) return EPOLLIN | EPOLLET;
-    return EPOLLIN;
-}
-/// 监听可写
-uint32_t Handler::get_enableWrite_event(bool ET) {
-    return EPOLLOUT | EPOLLET;
-}
-/// 监听读写
-uint32_t Handler::get_enableReadWrite_event(bool ET) {
-    return EPOLLIN | EPOLLOUT | EPOLLET;
-}
-/// 清除监听
-uint32_t Handler::get_disable_event(bool ET) {
-    return EPOLLET;
-}

@@ -28,14 +28,21 @@ public:
     Handler()=default;
 
     // **************************Epoller事件的封装*******************************
-    /// 监听可读
-    static uint32_t get_enableRead_event(bool ET=true);
-    /// 监听可写
-    static uint32_t get_enableWrite_event(bool ET=true);
-    /// 监听读写
-    static uint32_t get_enableReadWrite_event(bool ET=true);
-    /// 清除监听
-    static uint32_t get_disable_event(bool ET=true);
+    void add_event(uint32_t events) noexcept {
+        events_ |= events;
+    }
+    void del_event(uint32_t events) noexcept {
+        events_ &= ~events;
+    }
+    void mod_event(uint32_t events) noexcept {
+        events_ = events;
+    }
+    [[nodiscard]]bool has_event(uint32_t event) const noexcept {
+        return (events_ & event) != 0;
+    }
+    [[nodiscard]]uint32_t events() const noexcept {
+        return events_;
+    }
 
     // **************************fcntl:文件描述符 (File Descriptor) 本身的属性的封装*******************************
 
@@ -80,7 +87,7 @@ public:
 
     void set_type(FdType type);
 protected:
+    uint32_t events_;	// epoll监听的事件
     int fd_;
     FdType type_;
-
 };

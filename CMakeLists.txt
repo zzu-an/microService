@@ -119,8 +119,10 @@ set(GENERATED_SRC
         coro/future/sync_return.hh
         pool/thread/thread_define.hh
         analysis/http_parse.h
-        analysis/transmit/transport.hh)
+        analysis/transmit/transport.hh
+        )
 
+add_executable(client_test client/main.cc)
 
 add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socket_var} ${analysis_var}
         log/format.hh
@@ -130,7 +132,7 @@ add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socke
         coro/future/channel.hh
         coro/future/guard.hh
         util/lock_free_queue.hh
-        coro/sync/latch.hh
+        # coro/util/latch.hh
         coro/executor/schedule.hh
         pool/memory/object_pool.hh
 #        timer/timer.hh
@@ -175,6 +177,9 @@ add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socke
         analysis/transmit/tcp_transport.hh
         coro/future/connection.hh
         socket/connection.cc
+        analysis/TBuffer.hh
+        analysis/session/http1_session.cc
+        coro/util/connection.hh
 )
 
 add_dependencies(microservices run_codegen)

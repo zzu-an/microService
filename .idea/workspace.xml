@@ -28,6 +28,7 @@
       <config projectName="microservices" targetName="target_parser_gen" />
       <config projectName="microservices" targetName="microtest" />
       <config projectName="microservices" targetName="run_codegen" />
+      <config projectName="microservices" targetName="client_test" />
       <config projectName="microservices" targetName="acc_gen" />
       <config projectName="microservices" targetName="codegen_service" />
       <config projectName="microservices" targetName="clang-tablegen-targets" />
@@ -39,15 +40,22 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="协议接入完成">
+    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="LT模式 接下来准备改成 ET">
+      <change afterPath="$PROJECT_DIR$/analysis/TBuffer.hh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/analysis/session/http1_session.cc" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/client/main.cc" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coro/util/connection.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/analysis/session/http1_session.hh" beforeDir="false" afterPath="$PROJECT_DIR$/analysis/session/http1_session.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/analysis/transmit/transport.hh" beforeDir="false" afterPath="$PROJECT_DIR$/analysis/transmit/transport.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coro/future/connection.hh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/analysis/transmit/tcp_transport.hh" beforeDir="false" afterPath="$PROJECT_DIR$/analysis/transmit/tcp_transport.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/coro/sync/latch.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/util/latch.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/event/looper.hh" beforeDir="false" afterPath="$PROJECT_DIR$/event/looper.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.cc" beforeDir="false" afterPath="$PROJECT_DIR$/main.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/socket/acceptor.hh" beforeDir="false" afterPath="$PROJECT_DIR$/socket/acceptor.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/SpscByteQueue.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/SpscByteQueue.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/socket/connection.cc" beforeDir="false" afterPath="$PROJECT_DIR$/socket/connection.cc" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/socket/connection.hh" beforeDir="false" afterPath="$PROJECT_DIR$/socket/connection.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/socket/handler.cc" beforeDir="false" afterPath="$PROJECT_DIR$/socket/handler.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/socket/handler.hh" beforeDir="false" afterPath="$PROJECT_DIR$/socket/handler.hh" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -89,9 +97,13 @@
     <setting file="file://$PROJECT_DIR$/Business/atomBase.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Business/atomDefine.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Business/atomTest.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/analysis/TBuffer.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/analysis/session/http1_session.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/analysis/transmit/tcp_transport.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/analysis/transmit/transport.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/build/codegen_service.cc" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/coro/executor/schedule.hh" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/coro/future/main.cc" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/coro/future/Try.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/coro/sync/latch.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/event/epoll.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/event/looper.hh" root0="FORCE_HIGHLIGHTING" />
@@ -104,17 +116,18 @@
     <setting file="file://$PROJECT_DIR$/log/log_interface.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/log/log_producer.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/log/log_single_thread.h" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/pool/memory/memory_pool.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/pool/thread/thread_context.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/pool/thread/thread_pool.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/routes/routes.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/service/task.hh" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/socket/connection.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/socket/handler.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/socket/timer.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/test/coro_test.cc" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/test/log.cc" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/test/routes_reg.cc" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/timer/time_util.hh" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/timer/timer_awaiter.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/timer/timer_manager.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/timer/timer_util.hh" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/util/file.hh" root0="FORCE_HIGHLIGHTING" />
@@ -141,69 +154,71 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "CMake 应用程序.Example01.executor": "Run",
-    "CMake 应用程序.microservices.executor": "Run",
-    "Google Test.A.B.executor": "Run",
-    "Google Test.A1.B.executor": "Run",
-    "Google Test.ArgTest.MakeArgCString.executor": "Run",
-    "Google Test.ArgTest.MakeArgDouble.executor": "Run",
-    "Google Test.ArgTest.MakeArgInt.executor": "Run",
-    "Google Test.ArgTest.MakeArgPtr.executor": "Run",
-    "Google Test.ArgTest.MakeArgSizeT.executor": "Run",
-    "Google Test.ArgTest.MakeArgString.executor": "Run",
-    "Google Test.ArgTest.MakeArgStringView.executor": "Run",
-    "Google Test.LOG.Produce_Consume.executor": "Run",
-    "Google Test.LOGFMT.HASH.executor": "Run",
-    "Google Test.LOGFMT.KeyPair.executor": "Run",
-    "Google Test.LOGTest.ProduceConsume.executor": "Run",
-    "Google Test.LogArgType.serialize.executor": "Run",
-    "Google Test.LogTest.DoubleArgument.executor": "Run",
-    "Google Test.LogTest.IntArgument.executor": "Run",
-    "Google Test.LogTest.MixedArguments.executor": "Run",
-    "Google Test.LogTest.MultiThreadConcurrent.executor": "Run",
-    "Google Test.LogTest.SingleThreadBasic.executor": "Run",
-    "Google Test.LogTest.SizeTArgument.executor": "Run",
-    "Google Test.LogTest.StringArgument.executor": "Run",
-    "Google Test.Log_define.log_debug.executor": "Run",
-    "Google Test.LoggerSingle(LogLevel::INFO, getFileName(\"log.cc\"), __FUNCTION__, 59).Produce_Consume.executor": "Run",
-    "Google Test.SpscQueueTest.BasicWriteRead.executor": "Run",
-    "Google Test.SpscQueueTest.BatchReadThenCommit.executor": "Run",
-    "Google Test.SpscQueueTest.EmptyQueue.executor": "Run",
-    "Google Test.SpscQueueTest.EmptyRead.executor": "Run",
-    "Google Test.SpscQueueTest.MultipleMessagesInOrder.executor": "Run",
-    "Google Test.SpscQueueTest.OversizeDrop.executor": "Run",
-    "Google Test.SpscQueueTest.OversizeTruncate.executor": "Run",
-    "Google Test.SpscQueueTest.ReadCommitReleasesSpace.executor": "Run",
-    "Google Test.SpscQueueTest.WrapWithPadding.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.RadMigrateCodeStyle": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.cidr.known.project.marker": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.readMode.enableVisualFormatting": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "RunOnceActivity.west.config.association.type.startup.service": "true",
-    "SHELLCHECK.PATH": "/Users/an/Library/Application Support/JetBrains/CLion2025.3/plugins/Shell Script/shellcheck",
-    "ShowUsagesActions.previewPropertyKey": "true",
-    "cf.first.check.clang-format": "false",
-    "cidr.known.project.marker": "true",
-    "git-widget-placeholder": "main",
-    "last_opened_file_path": "/Volumes/mac_T7/worksp/micro-service/third",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "org.rust.first.attach.projects": "true",
-    "settings.editor.selected.configurable": "editor.preferences.fonts.default",
-    "vue.rearranger.settings.migration": "true",
-    "核心转储调试.core.microservices.181756.executor": "Debug",
-    "核心转储调试.core.microservices.182639.executor": "Debug"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;C/C++ 文件.main.cc.executor&quot;: &quot;Run&quot;,
+    &quot;CMake 应用程序.Example01.executor&quot;: &quot;Run&quot;,
+    &quot;CMake 应用程序.client_test.executor&quot;: &quot;Run&quot;,
+    &quot;CMake 应用程序.microservices.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.A.B.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.A1.B.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.ArgTest.MakeArgCString.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.ArgTest.MakeArgDouble.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.ArgTest.MakeArgInt.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.ArgTest.MakeArgPtr.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.ArgTest.MakeArgSizeT.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.ArgTest.MakeArgString.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.ArgTest.MakeArgStringView.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LOG.Produce_Consume.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LOGFMT.HASH.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LOGFMT.KeyPair.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LOGTest.ProduceConsume.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LogArgType.serialize.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LogTest.DoubleArgument.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LogTest.IntArgument.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LogTest.MixedArguments.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LogTest.MultiThreadConcurrent.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LogTest.SingleThreadBasic.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LogTest.SizeTArgument.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LogTest.StringArgument.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.Log_define.log_debug.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.LoggerSingle(LogLevel::INFO, getFileName(\&quot;log.cc\&quot;), __FUNCTION__, 59).Produce_Consume.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.SpscQueueTest.BasicWriteRead.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.SpscQueueTest.BatchReadThenCommit.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.SpscQueueTest.EmptyQueue.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.SpscQueueTest.EmptyRead.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.SpscQueueTest.MultipleMessagesInOrder.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.SpscQueueTest.OversizeDrop.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.SpscQueueTest.OversizeTruncate.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.SpscQueueTest.ReadCommitReleasesSpace.executor&quot;: &quot;Run&quot;,
+    &quot;Google Test.SpscQueueTest.WrapWithPadding.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.RadMigrateCodeStyle&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.west.config.association.type.startup.service&quot;: &quot;true&quot;,
+    &quot;SHELLCHECK.PATH&quot;: &quot;/Users/an/Library/Application Support/JetBrains/CLion2025.3/plugins/Shell Script/shellcheck&quot;,
+    &quot;ShowUsagesActions.previewPropertyKey&quot;: &quot;true&quot;,
+    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Volumes/mac_T7/worksp/micro-service/third&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;org.rust.first.attach.projects&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;editor.preferences.fonts.default&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;,
+    &quot;核心转储调试.core.microservices.181756.executor&quot;: &quot;Debug&quot;,
+    &quot;核心转储调试.core.microservices.182639.executor&quot;: &quot;Debug&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/third" />
@@ -264,6 +279,11 @@
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
     </configuration>
+    <configuration name="client_test" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="client_test" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="client_test">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="codegen_service" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="microservices" TARGET_NAME="codegen_service" CONFIG_NAME="Debug-vm" RUN_TARGET_PROJECT_NAME="microservices" RUN_TARGET_NAME="codegen_service">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
@@ -310,6 +330,7 @@
       <item itemvalue="CMake 应用程序.codegen_service" />
       <item itemvalue="CMake 应用程序.fmt" />
       <item itemvalue="CMake 应用程序.intrinsics_gen" />
+      <item itemvalue="CMake 应用程序.client_test" />
       <item itemvalue="CMake 应用程序.microservices" />
       <item itemvalue="CMake 应用程序.omp_gen" />
       <item itemvalue="CMake 应用程序.run_codegen" />
@@ -403,6 +424,8 @@
       <workItem from="1786407124247" duration="31662000" />
       <workItem from="1786455276221" duration="630000" />
       <workItem from="1786457807050" duration="5042000" />
+      <workItem from="1786774497935" duration="18241000" />
+      <workItem from="1786845034682" duration="20693000" />
     </task>
     <task id="LOCAL-00001" summary="协程池 内存池 业务路由注册 OK">
       <option name="closed" value="true" />
@@ -508,7 +531,15 @@
       <option name="project" value="LOCAL" />
       <updated>1786690972724</updated>
     </task>
-    <option name="localTasksCounter" value="14" />
+    <task id="LOCAL-00014" summary="LT模式 接下来准备改成 ET">
+      <option name="closed" value="true" />
+      <created>1786712145625</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1786712145625</updated>
+    </task>
+    <option name="localTasksCounter" value="15" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -547,7 +578,8 @@
     <MESSAGE value="协程切换测试" />
     <MESSAGE value="通信测试" />
     <MESSAGE value="协议接入完成" />
-    <option name="LAST_COMMIT_MESSAGE" value="协议接入完成" />
+    <MESSAGE value="LT模式 接下来准备改成 ET" />
+    <option name="LAST_COMMIT_MESSAGE" value="LT模式 接下来准备改成 ET" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

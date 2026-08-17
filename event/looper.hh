@@ -31,11 +31,23 @@ public:
         poller_ = Epoller(1024);
         if (server_) {
             if (!server_->listen_status()) throw std::runtime_error("服务器没开启监听");
-            poller_.add(server_->fd(),Handler::get_enableRead_event(false),server_);
+            server_->mod_event(EPOLLIN);
+            poller_.add(server_->fd(),server_->events(),server_);
         }
 
         timer = new Timer();
-        poller_.add(timer->fd(),Handler::get_enableRead_event(),timer);
+        timer->mod_event(EPOLLIN | EPOLLET);
+        poller_.add(timer->fd(),timer->events(),timer);
+    }
+
+    template<typename Conn>
+    void remove_conn(Conn conn) {
+        if constexpr (std::is_base_of_v<Connection,Conn>) {
+            ::close(conn.fd());
+            conn_pool_.destroy(&conn);
+        } else {
+            static_assert("目前只支持Connection");
+        }
     }
 
     void event_loop() {
@@ -62,7 +74,8 @@ public:
                     conn->set_client_attr();
                     conn->set_session(std::make_unique<Http1Session>(Http1Session()));
                     conn->set_transport(std::make_unique<TcpTransport>(TcpTransport(conn->fd())));
-                    auto st = poller_.add(conn->fd(),Handler::get_enableRead_event(true),conn);
+                    conn->mod_event(EPOLLIN | EPOLLET);
+                    auto st = poller_.add(conn->fd(),conn->events(),conn);
                     if (!st) {
                         close(cli_fd);
                         conn_pool_.destroy(conn);
@@ -77,7 +90,7 @@ public:
 
                 uint32_t events = event.events;
                 if (events & EPOLLIN) {
-                    conn->notify_readable();
+                    conn->handleReadEvent();
                 }else if (events & EPOLLOUT) {
                     conn->notify_writable();
                 }else if (events & (EPOLLERR | EPOLLHUP | EPOLLRDHUP)) {
@@ -100,6 +113,10 @@ public:
     bool add_event(const int fd, const uint32_t events, void *ptr = nullptr) const {
         return poller_.add(fd,events,ptr);
     }
+    bool mod_event(const int fd, const uint32_t events, void *ptr = nullptr) {
+        return poller_.mod(fd,events,ptr);
+    }
+
 
 private:
     Acceptor* server_;

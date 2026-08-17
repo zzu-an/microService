@@ -125,10 +125,10 @@ public:
 
 
 
-# define M_SPSCSIZE 8
+# define M_SPSCSIZE 16
 
 template<size_t N = M_SPSCSIZE,
-         OversizePolicy OVERSIZE_POLICY = OversizePolicy::Truncate>
+         OversizePolicy OVERSIZE_POLICY = OversizePolicy::Drop>
 class SpscByteQueue {
 public:
     static constexpr size_t HEADER_SIZE = sizeof(Header);
