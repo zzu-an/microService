@@ -1,6 +1,7 @@
 
 #include <cerrno>
 #include <cstring>
+#include <thread>
 
 #include "Business/atomTest.hh"
 #include "coro/future/Lazy.hh"
@@ -82,6 +83,14 @@ int main() {
 
     logger::init();
     init_running_context(&server);
+
+    // 启动 N 个 worker 线程（I/O + 业务），主线程专职 accept + 分发
+    unsigned n = std::thread::hardware_concurrency();
+    if (n == 0) n = 4;
+    n=1;
+    for (unsigned i = 0; i < n; ++i) {
+        Worker::CreateWorker();
+    }
 
     while (true) {
         // LOG_DEBUG("[6] epoll_wait 等待中...");

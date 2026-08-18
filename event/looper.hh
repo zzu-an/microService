@@ -9,6 +9,11 @@
 #pragma once
 
 #include <netinet/in.h>
+#include <sys/eventfd.h>
+#include <atomic>
+#include <cstddef>
+#include <cstdint>
+#include <string>
 
 #include "epoll.hh"
 #include "analysis/session/http1_session.hh"
@@ -17,6 +22,10 @@
 #include "log/log_interface.hh"
 #include "socket/connection.hh"
 #include "socket/timer.hh"
+
+// 由 pool/thread/thread_pool.hh 定义：把新连接 fd 交给「最少连接」的 worker。
+// 放这里声明、在 thread_pool.hh 里实现，是为了避免 looper.hh 反向依赖 thread_pool.hh（循环包含）。
+void dispatch_connection(int fd, std::string ip, uint16_t port);
 // auto server_ = Acceptor("127.0.0.1",port);
 // if (!server_.listen()) throw std::runtime_error("端口监听失败");
 
@@ -38,11 +47,44 @@ public:
         timer = new Timer();
         timer->mod_event(EPOLLIN | EPOLLET);
         poller_.add(timer->fd(),timer->events(),timer);
+
+        // 跨线程投递任务后用它唤醒本线程的 epoll_wait（主线程不投递给它，但统一创建无妨）
+        wakeup_fd_ = ::eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
+        if (wakeup_fd_ < 0) throw std::runtime_error("eventfd 创建失败");
+        wakeup_handler_.set_fd(wakeup_fd_);
+        wakeup_handler_.set_type(Handler::FdType::event_fd);
+        wakeup_handler_.mod_event(EPOLLIN | EPOLLET);
+        poller_.add(wakeup_fd_, wakeup_handler_.events(), &wakeup_handler_);
+    }
+
+    // 唤醒本线程阻塞中的 epoll_wait（由其他线程投递任务后调用）
+    void wake() {
+        uint64_t one = 1;
+        ::write(wakeup_fd_, &one, sizeof(one));
+    }
+
+    // 在「拥有该连接的 worker 线程」上执行：建 Connection + 注册 fd + 启动 session。
+    void setup_connection(int fd, std::string ip, uint16_t port) {
+        auto* conn = conn_pool_.create<Connection>(fd, ip, port);
+        conn->set_client_attr();
+        conn->set_session(std::make_unique<Http1Session>(Http1Session()));
+        conn->set_transport(std::make_unique<TcpTransport>(TcpTransport(conn->fd())));
+        conn->mod_event(EPOLLIN | EPOLLET);
+        auto st = poller_.add(conn->fd(), conn->events(), conn);
+        if (!st) {
+            ::close(fd);
+            conn_pool_.destroy(conn);
+            active_conns_.fetch_sub(1, std::memory_order_relaxed);
+        } else {
+            LOG_INFO("{} 被进入连接", ip);
+            conn->session_->run(*conn).start([](auto&&) {});
+        }
     }
 
     void remove_conn(Connection& conn) {
         ::close(conn.fd());
         conn_pool_.destroy(&conn);
+        active_conns_.fetch_sub(1, std::memory_order_relaxed);
     }
 
     void event_loop() {
@@ -65,20 +107,11 @@ public:
                         LOG_WARN("出现异常");
                         break;
                     }
-                    auto* conn = conn_pool_.create<Connection>(cli_fd,cli_addr,port);
-                    conn->set_client_attr();
-                    conn->set_session(std::make_unique<Http1Session>(Http1Session()));
-                    conn->set_transport(std::make_unique<TcpTransport>(TcpTransport(conn->fd())));
-                    conn->mod_event(EPOLLIN | EPOLLET);
-                    auto st = poller_.add(conn->fd(),conn->events(),conn);
-                    if (!st) {
-                        close(cli_fd);
-                        conn_pool_.destroy(conn);
-                    }else {
-                        LOG_INFO("{} 被进入连接",cli_addr);
-                        conn->session_->run(*conn).start([](auto&&){});
-                    }
+                    dispatch_connection(cli_fd, cli_addr, port);
                 }
+            }else if (type == Handler::FdType::event_fd) {
+                uint64_t v;
+                while (::read(wakeup_fd_, &v, sizeof(v)) > 0) {}
             }else if (type == Handler::FdType::client_fd){
                 auto* conn = static_cast<Connection*>(event.data.ptr);
                 LOG_DEBUG("Connection[{}] receive message",conn->fd());
@@ -120,4 +153,9 @@ public:
     int port_ = 12000;
     mem::ObjectPool conn_pool_{sizeof(Connection)};
     mem::MemoryPool body_pool_;   // body chunk 内存池（每线程/Looper 一个）
+
+    // 最少连接计数：主线程分发时 +1，worker 断开/setup 失败时 -1（含 in-flight）
+    std::atomic<std::size_t> active_conns_{0};
+    int wakeup_fd_{-1};
+    Handler wakeup_handler_;
 };

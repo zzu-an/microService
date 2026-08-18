@@ -7,6 +7,8 @@
  *   - None
  ************************************************************************/
 #pragma once
+#include <random>
+
 #include "atomBase.hh"
 #include "log/log_interface.hh"
 #include "service/task.hh"
@@ -21,7 +23,11 @@ public:
         const char* str =reinterpret_cast<const char*>(slice.data());
         std::string_view s(str, slice.length());
         LOG_DEBUG("当前的slice:{},task_context: {}",s,task_context.Tostring());
-        co_await Sleep(2000);
+
+        static thread_local std::mt19937 rng(std::random_device{}());
+        std::uniform_int_distribution<uint64_t> dist(50, 100);
+        co_await Sleep(dist(rng));
+
         co_return 41;
     };
 

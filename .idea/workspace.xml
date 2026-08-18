@@ -40,17 +40,14 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="读写tcp封装完成">
-      <change afterPath="$PROJECT_DIR$/proto/test.proto" afterDir="false" />
+    <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="1 ai把http body整出来了&#10;2 接入了proto">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/analysis/session/http1_session.cc" beforeDir="false" afterPath="$PROJECT_DIR$/analysis/session/http1_session.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/analysis/session/http1_session.hh" beforeDir="false" afterPath="$PROJECT_DIR$/analysis/session/http1_session.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/coro/util/connection.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/util/connection.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Business/atomTest.hh" beforeDir="false" afterPath="$PROJECT_DIR$/Business/atomTest.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/client/main.cc" beforeDir="false" afterPath="$PROJECT_DIR$/client/main.cc" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/event/looper.hh" beforeDir="false" afterPath="$PROJECT_DIR$/event/looper.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pool/memory/slice.hh" beforeDir="false" afterPath="$PROJECT_DIR$/pool/memory/slice.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/service/task.hh" beforeDir="false" afterPath="$PROJECT_DIR$/service/task.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/socket/connection.hh" beforeDir="false" afterPath="$PROJECT_DIR$/socket/connection.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main.cc" beforeDir="false" afterPath="$PROJECT_DIR$/main.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pool/thread/thread_pool.hh" beforeDir="false" afterPath="$PROJECT_DIR$/pool/thread/thread_pool.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/socket/timer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/socket/timer.hh" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -421,7 +418,7 @@
       <workItem from="1786774497935" duration="18241000" />
       <workItem from="1786845034682" duration="22039000" />
       <workItem from="1787019359680" duration="3512000" />
-      <workItem from="1787022889891" duration="2510000" />
+      <workItem from="1787022889891" duration="10233000" />
     </task>
     <task id="LOCAL-00001" summary="协程池 内存池 业务路由注册 OK">
       <option name="closed" value="true" />
@@ -543,7 +540,15 @@
       <option name="project" value="LOCAL" />
       <updated>1786977989272</updated>
     </task>
-    <option name="localTasksCounter" value="16" />
+    <task id="LOCAL-00016" summary="1 ai把http body整出来了&#10;2 接入了proto">
+      <option name="closed" value="true" />
+      <created>1787025678642</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1787025678642</updated>
+    </task>
+    <option name="localTasksCounter" value="17" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -584,7 +589,8 @@
     <MESSAGE value="协议接入完成" />
     <MESSAGE value="LT模式 接下来准备改成 ET" />
     <MESSAGE value="读写tcp封装完成" />
-    <option name="LAST_COMMIT_MESSAGE" value="读写tcp封装完成" />
+    <MESSAGE value="1 ai把http body整出来了&#10;2 接入了proto" />
+    <option name="LAST_COMMIT_MESSAGE" value="1 ai把http body整出来了&#10;2 接入了proto" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

@@ -6,7 +6,7 @@
 #include "util/func_stack.hh"
 
 
-long constexpr MaxTimeoutMs = 1'000;
+long constexpr MaxTimeoutMs = 100;
 inline thread_local bool timer_ready_flag_timeout_statue = false;
 class Timer : public Handler {
 public:
@@ -60,6 +60,11 @@ public:
     }
 
     bool set_timeout(uint64_t ms, bool is_periodic = false) {
+        // timerfd 的 0 表示取消；这里的 0 表示立即/不足 1ms 到期
+        if (ms == 0) {
+            ms = 1;
+        }
+
         struct itimerspec new_value{};
         new_value.it_value.tv_sec = ms / 1000;
         new_value.it_value.tv_nsec = (ms % 1000) * 1000000;
