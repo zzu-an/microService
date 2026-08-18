@@ -40,14 +40,9 @@ public:
         poller_.add(timer->fd(),timer->events(),timer);
     }
 
-    template<typename Conn>
-    void remove_conn(Conn conn) {
-        if constexpr (std::is_base_of_v<Connection,Conn>) {
-            ::close(conn.fd());
-            conn_pool_.destroy(&conn);
-        } else {
-            static_assert("目前只支持Connection");
-        }
+    void remove_conn(Connection& conn) {
+        ::close(conn.fd());
+        conn_pool_.destroy(&conn);
     }
 
     void event_loop() {
@@ -118,10 +113,11 @@ public:
     }
 
 
-private:
+public:
     Acceptor* server_;
     Epoller poller_;
     Timer* timer{nullptr};
     int port_ = 12000;
     mem::ObjectPool conn_pool_{sizeof(Connection)};
+    mem::MemoryPool body_pool_;   // body chunk 内存池（每线程/Looper 一个）
 };

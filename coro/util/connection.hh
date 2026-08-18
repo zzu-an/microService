@@ -14,11 +14,16 @@ using WriteState = Connection::WriteState;
 
 
 struct WaitReadAwaiter {
-    explicit WaitReadAwaiter(Connection& conn)
-    : conn_(conn) {}
+    // watermark: 已消费（已看过）的字节数，等待 input_ 可读字节数超过它。
+    // header 阶段不 consume，靠 watermark 区分「新到数据」与「已解析但未消费的数据」。
+    explicit WaitReadAwaiter(Connection& conn, std::size_t watermark = 0)
+    : conn_(conn), watermark_(watermark) {}
+
+    /// 声明自身具备 Executor 能力，避免被 coAwait 包装成 ViaAsyncAwaiter
+    auto coAwait(Executor*) { return std::move(*this); }
 
     bool await_ready() const noexcept {
-        return conn_.input_.readableBytes()>0
+        return conn_.input_.readableBytes()>watermark_
             || conn_.read_state_.state == ReadState::State::Eof
             || conn_.read_state_.state == ReadState::State::Error;
     }
@@ -37,6 +42,38 @@ struct WaitReadAwaiter {
 
     [[nodiscard]] std::tuple<size_t,uint8_t> await_resume() const {
         return {conn_.input_.readableBytes(),static_cast<uint8_t>(conn_.read_state_.state)};
+    }
+
+private:
+    Connection& conn_;
+    std::size_t watermark_;
+};
+
+
+struct WaitBodyAwaiter {
+    explicit WaitBodyAwaiter(Connection& conn)
+    : conn_(conn) {}
+
+    auto coAwait(Executor*) { return std::move(*this); }
+
+    bool await_ready() const noexcept {
+        return conn_.read_state_.state == ReadState::State::Eof
+            || conn_.read_state_.state == ReadState::State::Error;
+    }
+
+    void await_suspend(std::coroutine_handle<> h) {
+        auto& waiter = conn_.read_state_;
+        logicAssert(
+            !waiter.active,
+            "multiple input waiters are not supported"
+        );
+        waiter.handle = h;
+        waiter.active = true;
+    }
+
+    // 返回状态；本次落到 chunk 的字节数由调用方用 body_target_.capacity 差值计算
+    [[nodiscard]] uint8_t await_resume() const {
+        return static_cast<uint8_t>(conn_.read_state_.state);
     }
 
 private:

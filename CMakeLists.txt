@@ -49,6 +49,7 @@ endif()
 
 
 enable_testing()
+find_package(Protobuf REQUIRED)
 find_package(GTest REQUIRED)
 #find_package(CXX REQUIRED)  # 会自动检测 libc++
 
@@ -59,7 +60,7 @@ aux_source_directory(timer/ timer_var)
 aux_source_directory(coro/ coro_var)
 aux_source_directory(socket/ socket_var)
 aux_source_directory(analysis/ analysis_var)
-
+aux_source_directory(proto/ proto_var)
 
 add_subdirectory(build)
 
@@ -124,7 +125,7 @@ set(GENERATED_SRC
 
 add_executable(client_test client/main.cc)
 
-add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socket_var} ${analysis_var}
+add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socket_var} ${analysis_var} ${proto_var}
         log/format.hh
         util/thread_impl.hh
         log/log_interface.hh
@@ -214,7 +215,7 @@ target_include_directories(microservices PRIVATE ${CMAKE_SOURCE_DIR} ${util_var}
 
 
 
-target_link_libraries(microservices PRIVATE fmt::fmt)
+target_link_libraries(microservices PRIVATE fmt::fmt ${Protobuf_LIBRARIES})
 
 
 

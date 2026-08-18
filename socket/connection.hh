@@ -57,6 +57,12 @@ public:
         State state{State::Open};
     };
 
+    /// 直接读入目标：非空时 handleReadEvent 把 recv 的结果写到这里（body 零拷贝直读）
+    struct ReadTarget {
+        std::byte* data{nullptr};
+        size_t capacity{0};   // 剩余可写字节
+    };
+
 
     struct SocketCfg {
         int port_;
@@ -143,9 +149,20 @@ public:
         bool gotData = false;
 
         while (true) {
-            input_.ensureWritable(SingleMessageSize);
-            auto range = input_.writableSpan();
-            std::span<std::byte> buf{input_.data(range.offset),range.length};
+            std::span<std::byte> buf;
+            if (direct_read_) {
+                // body 零拷贝直读：recv 直接写进 chunk
+                if (body_target_.capacity == 0) {
+                    // 当前 chunk 已读满，交给 session 换下一个目标
+                    goto finished;
+                }
+                buf = {body_target_.data, body_target_.capacity};
+            } else {
+                input_.ensureWritable(SingleMessageSize);
+                auto range = input_.writableSpan();
+                buf = {input_.data(range.offset), range.length};
+            }
+
             auto r = transport_->TryRead(buf);
             switch (r.status) {
                 case IoStatus::Ok: {
@@ -157,7 +174,12 @@ public:
                         read_state_.state = ReadState::State::Eof;
                         goto finished;
                     }
-                    input_.commit(r.bytes);// 提交信息
+                    if (direct_read_) {
+                        body_target_.data += r.bytes;
+                        body_target_.capacity -= r.bytes;
+                    } else {
+                        input_.commit(r.bytes);// 提交信息
+                    }
                     gotData = true;
                     continue;
                 }
@@ -253,6 +275,10 @@ public:
     std::coroutine_handle<> writeAwaiter_;
     TBuffer input_;
     TBuffer output_;
+
+    // body 零拷贝直读阶段：recv 目标，由 session 设置/清理
+    ReadTarget body_target_;
+    bool       direct_read_{false};
 
     // mem::MemoryPool pool_;
     // PendingState pending_read_;

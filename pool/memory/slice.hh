@@ -37,6 +37,19 @@ class Slice {
 		pool_ = pool;
 	};
 
+	// 非拥有视图：包装外部内存（如 conn.input_ 中的内联 body），不参与释放
+	[[nodiscard]] static Slice view(uint8_t* data, const size_t len) {
+		Slice s;
+		s.data_      = data;
+		s.capacity_  = len;
+		s.offset_    = 0;
+		s.length_    = len;
+		s.from_pool_ = false;
+		s.pool_      = nullptr;
+		s.owned_     = false; // 非拥有
+		return s;
+	}
+
 	// 创建子切片
 	[[nodiscard]] Slice sub_slice(const size_t off, const size_t len) const {
 		assert(off + len <= length_);
