@@ -11,6 +11,7 @@
 
 #pragma once
 #include "handler.hh"
+#include <sys/socket.h>
 #include <string>
 
 class Acceptor : public Handler {
@@ -19,7 +20,7 @@ public:
     ~Acceptor();
 
     // 启动监听
-    bool listen(int backlog = 128);
+    bool listen(int backlog = SOMAXCONN);
     // 接收新连接，返回新fd，失败返回-1
     int accept(std::string* peer_ip = nullptr, uint16_t* peer_port = nullptr) const;
     // 关闭监听fd

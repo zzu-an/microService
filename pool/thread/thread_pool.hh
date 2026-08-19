@@ -51,36 +51,19 @@ struct Worker : Executor{
 
 static auto global_workers = Worker();
 
-// 主线程 accept 后调用：把新连接交给「当前 active_conns_ 最小」的 worker，
+// 主线程 accept 后调用：轮询把新连接交给 worker，
 // 在该 worker 的线程上建 Connection、注册 fd、启动 session。
-inline void dispatch_connection(int fd, std::string ip, uint16_t port) {
+inline void dispatch_connection(int fd) {
     auto& threads = Worker::_threads;
     if (threads.empty()) {
         ::close(fd);
         return;
     }
 
-    TaskThread* best = threads[0];
-    std::size_t best_n =
-        best->get_context()->looper->active_conns_.load(std::memory_order_relaxed);
-    for (std::size_t i = 1; i < threads.size(); ++i) {
-        auto* looper = threads[i]->get_context()->looper;
-        auto n = looper->active_conns_.load(std::memory_order_relaxed);
-        if (n < best_n) {
-            best_n = n;
-            best = threads[i];
-        }
-    }
+    static std::size_t next_worker = 0;
+    TaskThread* best = threads[next_worker];
+    next_worker = (next_worker + 1) % threads.size();
 
     auto* ctx = best->get_context();
-    ctx->looper->active_conns_.fetch_add(1, std::memory_order_relaxed);
-
-    Worker::_sche_(
-        [ctx, fd, ip, port]() {
-            ctx->looper->setup_connection(fd, ip, port);
-        },
-        ctx
-    );
-
-    ctx->looper->wake();
+    ctx->looper->enqueue_connection(fd);
 }

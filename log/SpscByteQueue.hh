@@ -215,8 +215,6 @@ public:
         }
 
         const size_t need = static_cast<size_t>(len) + HEADER_SIZE;
-        Backoff backoff;
-
         while (true) {
             auto state = check_space(write_t, read_cache, need);
 
@@ -238,6 +236,7 @@ public:
                 // 尾部连 Header 都放不下，直接跳过去，不写 padding header
                 if (padding_len < HEADER_SIZE) {
                     write_t += padding_len;
+                    write_pos.store(write_t, std::memory_order_release);
                     continue;
                 }
 
@@ -245,12 +244,16 @@ public:
                 std::memcpy(ptr(write_t), &header, HEADER_SIZE);
 
                 write_t += padding_len;
-                backoff.reset();
+                // 先发布 padding，否则队列满时消费者无法跨过队尾。
+                write_pos.store(write_t, std::memory_order_release);
                 continue;
             }
 
             read_cache = read_pos.load(std::memory_order_acquire);
-            backoff.pause();
+            if (check_space(write_t, read_cache, need) == WriteState::NO_SPACE) {
+                // 日志不反压网络线程：队列满时丢弃当前条目。
+                return Meta{nullptr, nullptr, 0};
+            }
         }
     }
 

@@ -15,7 +15,6 @@
 #include <iostream>
 #include <vector>
 #include <fstream>
-#include <functional>
 #include "byteSerialize.hh"
 
 #include <fstream>
@@ -26,7 +25,8 @@ class LoggerConsumer {
 public:
     LoggerConsumer() = default;
 
-    static void pop(SpscByteQueue<>* q,std::function<void(const char*,uint32_t)>f) {
+    template <typename F>
+    static void pop(SpscByteQueue<>* q, F&& f) {
         q->apply_read();
         while (true) {
             auto msg = q->next_msg();
@@ -38,10 +38,16 @@ public:
         q->commit_read();
     }
 
-    static void consume_log(const char* ptr,uint32_t len) {
-        int i = 0;
+    static void append_log(const char* ptr, uint32_t len, std::string& output) {
         ByteMeta meta(const_cast<char*>(ptr),const_cast<char*>(ptr),len);
         auto buf = Serializer::deserialize(meta);
-        std::cout<<std::string(buf.data(),buf.size())<<"\n";
+        output.append(buf.data(), buf.size());
+        output.push_back('\n');
+    }
+
+    static void consume_log(const char* ptr,uint32_t len) {
+        std::string output;
+        append_log(ptr, len, output);
+        std::cout.write(output.data(), static_cast<std::streamsize>(output.size()));
     }
 };

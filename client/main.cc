@@ -193,6 +193,19 @@ void asyncWorker(
                     // 全部发完，半关闭写端
                     ::shutdown(fd, SHUT_WR);
                     cs.phase = ConnState::RECEIVING;
+
+                    // socket 通常长期可写；发送完成后不再监听 EPOLLOUT。
+                    struct epoll_event ev{};
+                    ev.events = EPOLLIN | EPOLLET;
+                    ev.data.fd = fd;
+                    if (::epoll_ctl(epfd, EPOLL_CTL_MOD, fd, &ev) < 0) {
+                        stats.sendErrors.fetch_add(1, std::memory_order_relaxed);
+                        ::epoll_ctl(epfd, EPOLL_CTL_DEL, fd, nullptr);
+                        ::close(fd);
+                        conns.erase(it);
+                        launchConn();
+                        continue;
+                    }
                 }
             }
 

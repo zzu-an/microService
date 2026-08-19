@@ -7,7 +7,9 @@
  ************************************************************************/
 #pragma once
 
+#include <cerrno>
 #include <string>
+#include <unistd.h>
 
 #include "log_producer.hh"
 #include "format.hh"
@@ -96,33 +98,48 @@ namespace logger {
 
         t = std::thread([]() {
             std::vector<SpscByteQueue<>*> active_queues;
-            uint64_t spin = 0;
+            std::string output_batch;
+            output_batch.reserve(256 * 1024);
+
+            const auto flush_batch = [&output_batch]() {
+                const char* data = output_batch.data();
+                size_t remaining = output_batch.size();
+                while (remaining > 0) {
+                    const ssize_t n = ::write(STDOUT_FILENO, data, remaining);
+                    if (n > 0) {
+                        data += n;
+                        remaining -= static_cast<size_t>(n);
+                        continue;
+                    }
+                    if (n < 0 && errno == EINTR) continue;
+                    break;
+                }
+                output_batch.clear();
+            };
+
+            const auto drain_queues = [&active_queues, &output_batch]() {
+                for (auto* q : active_queues) {
+                    if (!q) continue;
+                    LoggerConsumer::pop(q, [&output_batch](const char* ptr, uint32_t len) {
+                        LoggerConsumer::append_log(ptr, len, output_batch);
+                    });
+                }
+            };
+
             while (running.load(std::memory_order_acquire)) {
                 if (GlogalQueue<>::_new_thread_flag.exchange(false, std::memory_order_acq_rel)) {
-
                     active_queues = GlogalQueue<>::log_queue;
                 }
 
-                for (auto* q : active_queues) {
-
-                    if (!q) continue;
-
-                    LoggerConsumer::pop(q, [](const char* ptr, uint32_t len) {
-                        LoggerConsumer::consume_log(ptr, len);
-                    });
-                }
+                drain_queues();
+                if (!output_batch.empty()) flush_batch();
 
                 std::this_thread::sleep_for(std::chrono::microseconds(100));
             }
 
             // 退出前最后 flush 一遍
-            for (auto* q : active_queues) {
-                if (!q) continue;
-
-                LoggerConsumer::pop(q, [](const char* ptr, uint32_t len) {
-                    LoggerConsumer::consume_log(ptr, len);
-                });
-            }
+            drain_queues();
+            if (!output_batch.empty()) flush_batch();
         });
     }
 

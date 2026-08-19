@@ -43,17 +43,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="6985876f-01ab-4592-9400-b7fdb480aefe" name="更改" comment="加入了负载均衡 开始测试">
-      <change beforePath="$PROJECT_DIR$/.idea/deployment.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/deployment.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Business/atomTest.hh" beforeDir="false" afterPath="$PROJECT_DIR$/Business/atomTest.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/client/main.cc" beforeDir="false" afterPath="$PROJECT_DIR$/client/main.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/coro/util/connection.hh" beforeDir="false" afterPath="$PROJECT_DIR$/coro/util/connection.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/event/looper.hh" beforeDir="false" afterPath="$PROJECT_DIR$/event/looper.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/SpscByteQueue.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/SpscByteQueue.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/log/log_consumer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_consumer.hh" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/log/log_interface.hh" beforeDir="false" afterPath="$PROJECT_DIR$/log/log_interface.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.cc" beforeDir="false" afterPath="$PROJECT_DIR$/main.cc" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pool/memory/object_pool.hh" beforeDir="false" afterPath="$PROJECT_DIR$/pool/memory/object_pool.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/socket/timer.hh" beforeDir="false" afterPath="$PROJECT_DIR$/socket/timer.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/timer/timer_manager.hh" beforeDir="false" afterPath="$PROJECT_DIR$/timer/timer_manager.hh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/util/lock_free_queue.hh" beforeDir="false" afterPath="$PROJECT_DIR$/util/lock_free_queue.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pool/thread/thread_pool.hh" beforeDir="false" afterPath="$PROJECT_DIR$/pool/thread/thread_pool.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/socket/acceptor.cc" beforeDir="false" afterPath="$PROJECT_DIR$/socket/acceptor.cc" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/socket/acceptor.hh" beforeDir="false" afterPath="$PROJECT_DIR$/socket/acceptor.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/socket/connection.hh" beforeDir="false" afterPath="$PROJECT_DIR$/socket/connection.hh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/socket/handler.hh" beforeDir="false" afterPath="$PROJECT_DIR$/socket/handler.hh" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -420,7 +422,7 @@
       <workItem from="1786845034682" duration="22039000" />
       <workItem from="1787019359680" duration="3512000" />
       <workItem from="1787022889891" duration="19261000" />
-      <workItem from="1787118308675" duration="372000" />
+      <workItem from="1787118308675" duration="3819000" />
     </task>
     <task id="LOCAL-00001" summary="协程池 内存池 业务路由注册 OK">
       <option name="closed" value="true" />

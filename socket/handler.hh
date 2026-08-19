@@ -87,7 +87,7 @@ public:
 
     void set_type(FdType type);
 protected:
-    uint32_t events_;	// epoll监听的事件
+    uint32_t events_{0};	// epoll监听的事件
     int fd_;
     FdType type_;
 };

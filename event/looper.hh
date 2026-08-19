@@ -22,10 +22,11 @@
 #include "log/log_interface.hh"
 #include "socket/connection.hh"
 #include "socket/timer.hh"
+#include "util/lock_free_queue.hh"
 
 // 由 pool/thread/thread_pool.hh 定义：把新连接 fd 交给「最少连接」的 worker。
 // 放这里声明、在 thread_pool.hh 里实现，是为了避免 looper.hh 反向依赖 thread_pool.hh（循环包含）。
-void dispatch_connection(int fd, std::string ip, uint16_t port);
+void dispatch_connection(int fd);
 // auto server_ = Acceptor("127.0.0.1",port);
 // if (!server_.listen()) throw std::runtime_error("端口监听失败");
 
@@ -59,14 +60,28 @@ public:
 
     // 唤醒本线程阻塞中的 epoll_wait（由其他线程投递任务后调用）
     void wake() {
+        if (wakeup_pending_.exchange(true, std::memory_order_acq_rel)) {
+            return;
+        }
         uint64_t one = 1;
-        ::write(wakeup_fd_, &one, sizeof(one));
+        ssize_t n;
+        do {
+            n = ::write(wakeup_fd_, &one, sizeof(one));
+        } while (n < 0 && errno == EINTR);
+        if (n < 0) {
+            wakeup_pending_.store(false, std::memory_order_release);
+        }
+    }
+
+    void enqueue_connection(int fd) {
+        active_conns_.fetch_add(1, std::memory_order_relaxed);
+        pending_connections_.push(fd);
+        wake();
     }
 
     // 在「拥有该连接的 worker 线程」上执行：建 Connection + 注册 fd + 启动 session。
-    void setup_connection(int fd, std::string ip, uint16_t port) {
-        auto* conn = conn_pool_.create<Connection>(fd, ip, port);
-        conn->set_client_attr();
+    void setup_connection(int fd) {
+        auto* conn = conn_pool_.create<Connection>(fd);
         conn->set_session(std::make_unique<Http1Session>(Http1Session()));
         conn->set_transport(std::make_unique<TcpTransport>(TcpTransport(conn->fd())));
         conn->mod_event(EPOLLIN | EPOLLET);
@@ -76,7 +91,6 @@ public:
             conn_pool_.destroy(conn);
             active_conns_.fetch_sub(1, std::memory_order_relaxed);
         } else {
-            LOG_INFO("{} 被进入连接", ip);
             conn->session_->run(*conn).start([](auto&&) {});
         }
     }
@@ -96,9 +110,7 @@ public:
             if (type==Handler::FdType::accept_fd) {
                 LOG_DEBUG("[New Connection] on listen_fd");
                 while (true) {
-                    std::string cli_addr{};
-                    uint16_t port{};
-                    auto cli_fd = server_->accept(&cli_addr,&port);
+                    auto cli_fd = server_->accept();
                     if (cli_fd==-1) {
                         if (errno == EAGAIN || errno == EWOULDBLOCK) {
                             LOG_DEBUG("连接被全部消费");
@@ -107,11 +119,15 @@ public:
                         LOG_WARN("出现异常");
                         break;
                     }
-                    dispatch_connection(cli_fd, cli_addr, port);
+                    dispatch_connection(cli_fd);
                 }
             }else if (type == Handler::FdType::event_fd) {
                 uint64_t v;
                 while (::read(wakeup_fd_, &v, sizeof(v)) > 0) {}
+                wakeup_pending_.store(false, std::memory_order_release);
+                pending_connections_.drain_all([this](int fd) {
+                    setup_connection(fd);
+                });
             }else if (type == Handler::FdType::client_fd){
                 auto* conn = static_cast<Connection*>(event.data.ptr);
                 LOG_DEBUG("Connection[{}] receive message",conn->fd());
@@ -119,12 +135,12 @@ public:
                 uint32_t events = event.events;
                 if (events & EPOLLIN) {
                     conn->handleReadEvent();
-                }else if (events & EPOLLOUT) {
-                    conn->notify_writable();
-                }else if (events & (EPOLLERR | EPOLLHUP | EPOLLRDHUP)) {
+                }
+                if (events & EPOLLOUT) {
+                    conn->handleWriteEvent();
+                }
+                if (events & (EPOLLERR | EPOLLHUP | EPOLLRDHUP)) {
                     conn->notify_error();
-                }else {
-                    logicAssert(false,"not impl");
                 }
             }else if (type == Handler::FdType::time_fd) {
                 if (!timer_ready_flag_timeout_statue) {
@@ -156,6 +172,8 @@ public:
 
     // 最少连接计数：主线程分发时 +1，worker 断开/setup 失败时 -1（含 in-flight）
     std::atomic<std::size_t> active_conns_{0};
+    MpscQueue<int> pending_connections_;
     int wakeup_fd_{-1};
+    std::atomic<bool> wakeup_pending_{false};
     Handler wakeup_handler_;
 };

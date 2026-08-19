@@ -9,10 +9,16 @@
 
 Acceptor::Acceptor(const std::string& ip, uint16_t port)
     : Handler(-1, FdType::accept_fd), ip_(ip), port_(port) {
-    fd_ = ::socket(AF_INET, SOCK_STREAM, 0);
+    fd_ = ::socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
     if (fd_ >= 0) {
-        assert(set_reuseaddr(true));
-        assert(set_nonblock(true));
+        // 不能把有副作用的 setsockopt 放在 assert 中；NDEBUG 会整个删除。
+        if (!set_reuseaddr(true)) {
+            ::close(fd_);
+            fd_ = -1;
+            return;
+        }
+        // Linux 会让 accept 得到的 socket 继承监听 socket 的 TCP 选项。
+        (void)set_nodelay(true);
     }
 }
 
@@ -33,9 +39,18 @@ bool Acceptor::listen(const int backlog) {
 }
 
 int Acceptor::accept(std::string* peer_ip, uint16_t* peer_port) const {
+    if (!peer_ip && !peer_port) {
+        return ::accept4(fd_, nullptr, nullptr, SOCK_NONBLOCK | SOCK_CLOEXEC);
+    }
+
     sockaddr_in cli_addr{};
     socklen_t len = sizeof(cli_addr);
-    int conn_fd = ::accept(fd_, (sockaddr*)&cli_addr, &len);
+    int conn_fd = ::accept4(
+        fd_,
+        reinterpret_cast<sockaddr*>(&cli_addr),
+        &len,
+        SOCK_NONBLOCK | SOCK_CLOEXEC
+    );
     if (conn_fd >= 0) {
         if (peer_ip) *peer_ip = inet_ntoa(cli_addr.sin_addr);
         if (peer_port) *peer_port = ntohs(cli_addr.sin_port);

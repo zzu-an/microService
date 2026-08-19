@@ -64,15 +64,7 @@ public:
     };
 
 
-    struct SocketCfg {
-        int port_;
-        std::string ip_;
-    };
-
-    Connection(int fd,std::string ip,uint16_t port) : Handler(fd,FdType::client_fd){
-        cfg_.ip_ = std::move(ip);
-        cfg_.port_ = port;
-    }
+    explicit Connection(int fd) : Handler(fd,FdType::client_fd) {}
 
     void set_client_attr() {
         set_nonblock(fd_);
@@ -269,8 +261,6 @@ public:
     ReadState read_state_;
     WriteState write_state_;
 
-    SocketCfg cfg_;		// channel的配置
-
     std::coroutine_handle<> readAwaiter_;
     std::coroutine_handle<> writeAwaiter_;
     TBuffer input_;
@@ -285,4 +275,3 @@ public:
     std::unique_ptr<Transport> transport_;
     std::unique_ptr<Session> session_;
 };
-

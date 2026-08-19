@@ -24,9 +24,9 @@ public:
         std::string_view s(str, slice.length());
         LOG_DEBUG("当前的slice:{},task_context: {}",s,task_context.Tostring());
 
-        static thread_local std::mt19937 rng(std::random_device{}());
-        std::uniform_int_distribution<uint64_t> dist(50, 100);
-        co_await Sleep(200);
+        // static thread_local std::mt19937 rng(std::random_device{}());
+        // std::uniform_int_distribution<uint64_t> dist(50, 100);
+        // co_await Sleep(200);
 
         co_return 41;
     };

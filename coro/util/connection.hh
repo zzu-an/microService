@@ -91,7 +91,7 @@ struct WaitWriteAwaiter {
         || conn_.write_state_.state == WriteState::State::Error;
     }
 
-    void await_suspend(std::coroutine_handle<> h) {
+     bool await_suspend(std::coroutine_handle<> h) {
         auto& waiter = conn_.write_state_;
         logicAssert(
             !waiter.active,
@@ -104,8 +104,15 @@ struct WaitWriteAwaiter {
         // 把poller 对 EPOLLOUT 监听
         if (!conn_.has_event(EPOLLOUT)) {
             conn_.add_event(EPOLLOUT);
-            tls_ctx->looper->add_event(conn_.fd(),conn_.events(),&conn_);
+            if (!tls_ctx->looper->mod_event(conn_.fd(),conn_.events(),&conn_)) {
+                conn_.del_event(EPOLLOUT);
+                waiter.state = WriteState::State::Error;
+                waiter.handle = {};
+                waiter.active = false;
+                return false;
+            }
         }
+        return true;
     }
 
     [[nodiscard]] std::tuple<size_t,uint8_t> await_resume() const {
