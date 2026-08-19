@@ -26,7 +26,7 @@ public:
 
         static thread_local std::mt19937 rng(std::random_device{}());
         std::uniform_int_distribution<uint64_t> dist(50, 100);
-        co_await Sleep(dist(rng));
+        co_await Sleep(200);
 
         co_return 41;
     };

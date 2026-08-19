@@ -47,7 +47,6 @@ public:
 
 
     TimerKey add_timer(TimePoint expire_time,const TimerTask& task) {
-        SLOG<<"当前的seq:"<<seq_;
         auto key = TimerKey{
             .expire_time = expire_time,
             .seq = seq_++,

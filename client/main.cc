@@ -1,9 +1,5 @@
-//
-// Created by an on 2026/8/18.
-//
-// 短连接压测：每次 connect -> 发一个 HTTP 请求 -> shutdown(SHUT_WR) -> recv 直到 EOF -> close。
-// 用于测试服务端对短连接的处理能力（QPS / 吞吐）。
-//
+// 非阻塞短连接压测：每个线程用 epoll 管理多个并发连接
+// 编译：g++ -O2 -std=c++17 -pthread benchmark_async.cpp -o benchmark_async
 
 #include <atomic>
 #include <chrono>
@@ -13,9 +9,12 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <unordered_map>
 
 #include <arpa/inet.h>
+#include <fcntl.h>
 #include <netinet/in.h>
+#include <sys/epoll.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
@@ -28,131 +27,211 @@ struct Stats {
     std::atomic<std::uint64_t> bytesReceived{0};
 };
 
-bool sendAll(int fd, const char* data, std::size_t size) {
-    std::size_t sent = 0;
-    while (sent < size) {
-        ssize_t n = ::send(fd, data + sent, size - sent, MSG_NOSIGNAL);
+// 每个连接的状态
+struct ConnState {
+    std::uint64_t requestId;
+    enum Phase { CONNECTING, SENDING, RECEIVING } phase;
+    std::size_t sendOffset;     // 已发送字节数
+    char recvBuf[4096];
+    std::size_t recvTotal;      // 已接收字节数
+};
+
+static bool setNonblocking(int fd) {
+    int flags = ::fcntl(fd, F_GETFL, 0);
+    if (flags < 0) return false;
+    return ::fcntl(fd, F_SETFL, flags | O_NONBLOCK) >= 0;
+}
+
+// 非阻塞发送，返回：true=全部发完, false=还有剩余, error=出错
+static int trySend(int fd, const std::string& request, std::size_t& offset) {
+    while (offset < request.size()) {
+        ssize_t n = ::send(fd, request.data() + offset,
+                           request.size() - offset, MSG_NOSIGNAL);
         if (n > 0) {
-            sent += static_cast<std::size_t>(n);
+            offset += static_cast<std::size_t>(n);
             continue;
+        }
+        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+            return 0;  // 内核缓冲区满，等下次可写
         }
         if (n < 0 && errno == EINTR) {
             continue;
         }
-        return false;
+        return -1;  // 真正的错误
     }
-    return true;
+    return 1;  // 全部发完
 }
 
-// 接收响应到 buf，返回读到的字节数；超时返回 -2，出错返回 -1。
-std::int64_t recvResponse(int fd, char* buf, std::size_t bufSize) {
-    std::int64_t total = 0;
-
-    // 设置 3 秒超时，避免永久阻塞
-    struct timeval tv;
-    tv.tv_sec = 3;
-    tv.tv_usec = 0;
-    ::setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
-
-    while (true) {
-        ssize_t n = ::recv(fd, buf + total, bufSize - static_cast<std::size_t>(total), 0);
+// 非阻塞接收，返回：>0=收到字节数, 0=对端关闭, -1=出错, -2=还会来数据
+static int tryRecv(int fd, char* buf, std::size_t bufSize, std::size_t& total) {
+    while (total < bufSize) {
+        ssize_t n = ::recv(fd, buf + total, bufSize - total, 0);
         if (n > 0) {
-            total += static_cast<std::int64_t>(n);
-            if (static_cast<std::size_t>(total) >= bufSize) {
-                break;  // 缓冲区满了，先打印再看
-            }
+            total += static_cast<std::size_t>(n);
             continue;
         }
         if (n == 0) {
-            return total;  // 对端关闭
+            return 0;  // 对端关闭，本次请求完成
         }
-        if (errno == EAGAIN || errno == EWOULDBLOCK) {
-            return total > 0 ? total : -2;  // 超时
+        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+            return -2;  // 暂时没有数据，等下次可读
         }
-        if (errno == EINTR) {
+        if (n < 0 && errno == EINTR) {
             continue;
         }
-        return -1;
+        return -1;  // 真正的错误
     }
-    return total;
+    return static_cast<int>(total);  // 缓冲区满了
 }
 
-void worker(
+void asyncWorker(
     std::atomic<std::uint64_t>& nextRequest,
     std::uint64_t totalRequests,
     const sockaddr_in& serverAddr,
     const std::string& request,
-    Stats& stats
+    Stats& stats,
+    int maxConnsPerThread  // 每个线程同时维护的最大连接数
 ) {
-    while (true) {
-        const std::uint64_t id =
-            nextRequest.fetch_add(1, std::memory_order_relaxed);
+    int epfd = ::epoll_create1(0);
+    if (epfd < 0) {
+        std::cerr << "epoll_create1 failed\n";
+        return;
+    }
 
-        if (id >= totalRequests) {
-            return;
-        }
+    // fd -> 连接状态
+    std::unordered_map<int, ConnState> conns;
+    conns.reserve(static_cast<std::size_t>(maxConnsPerThread));
+
+    auto launchConn = [&]() -> bool {
+        std::uint64_t id = nextRequest.fetch_add(1, std::memory_order_relaxed);
+        if (id >= totalRequests) return false;
 
         int fd = ::socket(AF_INET, SOCK_STREAM, 0);
         if (fd < 0) {
             stats.socketErrors.fetch_add(1, std::memory_order_relaxed);
-            continue;
+            return true;  // 继续尝试
         }
 
-        if (::connect(fd, reinterpret_cast<const sockaddr*>(&serverAddr),
-                      sizeof(serverAddr)) < 0) {
+        if (!setNonblocking(fd)) {
+            ::close(fd);
+            return true;
+        }
+
+        ConnState state{};
+        state.requestId = id;
+        state.phase = ConnState::CONNECTING;
+        state.sendOffset = 0;
+        state.recvTotal = 0;
+
+        int ret = ::connect(fd, reinterpret_cast<const sockaddr*>(&serverAddr),
+                            sizeof(serverAddr));
+        if (ret < 0 && errno != EINPROGRESS) {
             stats.connectErrors.fetch_add(1, std::memory_order_relaxed);
             ::close(fd);
-            continue;
+            return true;
         }
 
-        if (!sendAll(fd, request.data(), request.size())) {
-            stats.sendErrors.fetch_add(1, std::memory_order_relaxed);
-            ::close(fd);
-            continue;
-        }
+        // 注册到 epoll，监听可写（连接完成）
+        struct epoll_event ev{};
+        ev.events = EPOLLOUT | EPOLLIN | EPOLLET;  // ET 模式
+        ev.data.fd = fd;
+        ::epoll_ctl(epfd, EPOLL_CTL_ADD, fd, &ev);
 
-        // 通知对端我们不再发送，让服务端读到 EOF 从而结束本次会话。
-        ::shutdown(fd, SHUT_WR);
+        conns[fd] = state;
+        return true;
+    };
 
-        char recvBuf[4096];
-        const std::int64_t got = recvResponse(fd, recvBuf, sizeof(recvBuf));
-        if (got < 0) {
-            stats.recvErrors.fetch_add(1, std::memory_order_relaxed);
-            std::cerr << "[请求 " << id << "] recv 失败 (errno=" << errno << ")\n";
-        } else {
-            // 打印收到的响应内容（调试用）
-            std::string response(recvBuf, static_cast<std::size_t>(got));
-            std::cout << "[请求 " << id << "] 收到响应 (" << got << " bytes): "
-                      << response.substr(0, 200) << "\n";
-
-            stats.bytesReceived.fetch_add(static_cast<std::uint64_t>(got),
-                                          std::memory_order_relaxed);
-            stats.success.fetch_add(1, std::memory_order_relaxed);
-        }
-
-        ::close(fd);
+    // 先填满连接池
+    for (int i = 0; i < maxConnsPerThread; ++i) {
+        if (!launchConn()) break;
     }
+
+    struct epoll_event events[256];
+
+    while (!conns.empty()) {
+        int nfds = ::epoll_wait(epfd, events, 256, 100);  // 100ms 超时
+        if (nfds < 0) {
+            if (errno == EINTR) continue;
+            break;
+        }
+
+        for (int i = 0; i < nfds; ++i) {
+            int fd = events[i].data.fd;
+            auto it = conns.find(fd);
+            if (it == conns.end()) continue;
+
+            ConnState& cs = it->second;
+
+            // 连接中 -> 检查是否连接成功
+            if (cs.phase == ConnState::CONNECTING) {
+                int err = 0;
+                socklen_t len = sizeof(err);
+                ::getsockopt(fd, SOL_SOCKET, SO_ERROR, &err, &len);
+                if (err != 0) {
+                    stats.connectErrors.fetch_add(1, std::memory_order_relaxed);
+                    ::epoll_ctl(epfd, EPOLL_CTL_DEL, fd, nullptr);
+                    ::close(fd);
+                    conns.erase(it);
+                    launchConn();  // 补一个新连接
+                    continue;
+                }
+                cs.phase = ConnState::SENDING;
+            }
+
+            // 发送阶段
+            if (cs.phase == ConnState::SENDING) {
+                int ret = trySend(fd, request, cs.sendOffset);
+                if (ret < 0) {
+                    stats.sendErrors.fetch_add(1, std::memory_order_relaxed);
+                    ::epoll_ctl(epfd, EPOLL_CTL_DEL, fd, nullptr);
+                    ::close(fd);
+                    conns.erase(it);
+                    launchConn();
+                    continue;
+                }
+                if (ret == 1) {
+                    // 全部发完，半关闭写端
+                    ::shutdown(fd, SHUT_WR);
+                    cs.phase = ConnState::RECEIVING;
+                }
+            }
+
+            // 接收阶段
+            if (cs.phase == ConnState::RECEIVING) {
+                int ret = tryRecv(fd, cs.recvBuf, sizeof(cs.recvBuf), cs.recvTotal);
+                if (ret == 0) {
+                    // 对端关闭，请求完成
+                    stats.bytesReceived.fetch_add(cs.recvTotal, std::memory_order_relaxed);
+                    stats.success.fetch_add(1, std::memory_order_relaxed);
+                    ::epoll_ctl(epfd, EPOLL_CTL_DEL, fd, nullptr);
+                    ::close(fd);
+                    conns.erase(it);
+                    launchConn();  // 补一个新连接
+                } else if (ret < 0 && ret != -2) {
+                    stats.recvErrors.fetch_add(1, std::memory_order_relaxed);
+                    ::epoll_ctl(epfd, EPOLL_CTL_DEL, fd, nullptr);
+                    ::close(fd);
+                    conns.erase(it);
+                    launchConn();
+                }
+                // ret == -2 表示还会来数据，什么都不做，等下次 epoll 通知
+            }
+        }
+    }
+
+    ::close(epfd);
 }
 
 int main(int argc, char** argv) {
-    std::size_t concurrency = 1;
-    std::uint64_t totalRequests = 5;
+    std::size_t threadCount = 3;
+    std::uint64_t totalRequests = 100000;
     std::uint16_t port = 9231;
+    int maxConnsPerThread = 200;  // 每个线程同时维护的连接数
 
-    if (argc >= 2) {
-        concurrency = static_cast<std::size_t>(std::stoull(argv[1]));
-    }
-    if (argc >= 3) {
-        totalRequests = std::stoull(argv[2]);
-    }
-    if (argc >= 4) {
-        port = static_cast<std::uint16_t>(std::stoul(argv[3]));
-    }
-
-    if (concurrency == 0) {
-        std::cerr << "concurrency must > 0\n";
-        return 1;
-    }
+    if (argc >= 2) threadCount = std::stoull(argv[1]);
+    if (argc >= 3) totalRequests = std::stoull(argv[2]);
+    if (argc >= 4) port = static_cast<std::uint16_t>(std::stoul(argv[3]));
+    if (argc >= 5) maxConnsPerThread = std::stoi(argv[4]);
 
     const std::string request =
         "GET /ping HTTP/1.1\r\n"
@@ -163,55 +242,44 @@ int main(int argc, char** argv) {
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
-    if (::inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr) != 1) {
-        std::cerr << "inet_pton failed\n";
-        return 1;
-    }
+    ::inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);
 
     Stats stats;
     std::atomic<std::uint64_t> nextRequest{0};
 
-    std::vector<std::thread> threads;
-    threads.reserve(concurrency);
-
-    std::cout << "开始压测（短连接）\n"
-              << "并发数: " << concurrency << '\n'
+    std::cout << "开始异步压测（非阻塞 + epoll）\n"
+              << "线程数: " << threadCount << '\n'
+              << "每线程最大连接数: " << maxConnsPerThread << '\n'
               << "总请求数: " << totalRequests << '\n'
               << "目标: 127.0.0.1:" << port << '\n';
 
     auto begin = std::chrono::steady_clock::now();
 
-    for (std::size_t i = 0; i < concurrency; ++i) {
-        threads.emplace_back(worker, std::ref(nextRequest), totalRequests,
-                             std::cref(addr), std::cref(request), std::ref(stats));
+    std::vector<std::thread> threads;
+    for (std::size_t i = 0; i < threadCount; ++i) {
+        threads.emplace_back(asyncWorker, std::ref(nextRequest), totalRequests,
+                             std::cref(addr), std::cref(request),
+                             std::ref(stats), maxConnsPerThread);
     }
 
-    for (auto& t : threads) {
-        t.join();
-    }
+    for (auto& t : threads) t.join();
 
     auto end = std::chrono::steady_clock::now();
-    const double seconds = std::chrono::duration<double>(end - begin).count();
+    double seconds = std::chrono::duration<double>(end - begin).count();
 
-    const auto success = stats.success.load(std::memory_order_relaxed);
-    const auto socketErrors = stats.socketErrors.load(std::memory_order_relaxed);
-    const auto connectErrors = stats.connectErrors.load(std::memory_order_relaxed);
-    const auto sendErrors = stats.sendErrors.load(std::memory_order_relaxed);
-    const auto recvErrors = stats.recvErrors.load(std::memory_order_relaxed);
-    const auto bytesReceived = stats.bytesReceived.load(std::memory_order_relaxed);
-
-    const double qps = seconds > 0 ? static_cast<double>(success) / seconds : 0.0;
-    const double recvMB = seconds > 0
-                              ? static_cast<double>(bytesReceived) / 1024.0 / 1024.0 / seconds
-                              : 0.0;
+    auto success = stats.success.load();
+    double qps = seconds > 0 ? static_cast<double>(success) / seconds : 0.0;
+    double recvMB = seconds > 0
+        ? static_cast<double>(stats.bytesReceived.load()) / 1024.0 / 1024.0 / seconds
+        : 0.0;
 
     std::cout << "\n========== RESULT ==========\n"
               << "耗时:        " << seconds << " s\n"
               << "成功请求:    " << success << '\n'
-              << "Socket错误:  " << socketErrors << '\n'
-              << "Connect错误: " << connectErrors << '\n'
-              << "Send错误:    " << sendErrors << '\n'
-              << "Recv错误:    " << recvErrors << '\n'
+              << "Socket错误:  " << stats.socketErrors.load() << '\n'
+              << "Connect错误: " << stats.connectErrors.load() << '\n'
+              << "Send错误:    " << stats.sendErrors.load() << '\n'
+              << "Recv错误:    " << stats.recvErrors.load() << '\n'
               << "QPS:         " << qps << '\n'
               << "接收吞吐:    " << recvMB << " MB/s\n"
               << "============================\n";

@@ -2,7 +2,7 @@
 #include <cerrno>
 #include <cstring>
 #include <thread>
-
+#include <charconv>
 #include "Business/atomTest.hh"
 #include "coro/future/Lazy.hh"
 #include "log/log_consumer.hh"
@@ -72,7 +72,7 @@ Lazy<void> foo_(Executor::Context ctx) {
 
 
 
-int main() {
+int main(int argc, char* argv[]) {
     Acceptor server = Acceptor("127.0.0.1",9231);
 
     if (!server.listen()) {
@@ -84,11 +84,54 @@ int main() {
     logger::init();
     init_running_context(&server);
 
+
+
+
+
+
+    unsigned worker_num = std::thread::hardware_concurrency();
+
+    if (worker_num == 0) {
+
+        worker_num = 4;
+
+    }
+
+    // 第一个参数指定 Worker 数量
+
+    if (argc >= 2) {
+
+        std::string_view arg{argv[1]};
+
+        auto [ptr, ec] = std::from_chars(
+
+            arg.data(),
+
+            arg.data() + arg.size(),
+
+            worker_num
+
+        );
+
+        if (ec != std::errc{} ||
+
+            ptr != arg.data() + arg.size() ||
+
+            worker_num == 0) {
+
+            std::cerr
+
+                << "Usage: " << argv[0] << " [worker_num]\n"
+
+                << "Example: " << argv[0] << " 4\n";
+
+            return EXIT_FAILURE;
+
+            }
+
+    }
     // 启动 N 个 worker 线程（I/O + 业务），主线程专职 accept + 分发
-    unsigned n = std::thread::hardware_concurrency();
-    if (n == 0) n = 4;
-    n=1;
-    for (unsigned i = 0; i < n; ++i) {
+    for (unsigned i = 0; i < worker_num; ++i) {
         Worker::CreateWorker();
     }
 

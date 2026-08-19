@@ -6,7 +6,7 @@
 #include "util/func_stack.hh"
 
 
-long constexpr MaxTimeoutMs = 100;
+long constexpr MaxTimeoutMs = 500;
 inline thread_local bool timer_ready_flag_timeout_statue = false;
 class Timer : public Handler {
 public:
@@ -50,6 +50,8 @@ public:
             timer_ready_flag_timeout_statue = true;
             return MaxTimeoutMs;
         }
+
+        return MaxTimeoutMs;
     }
 
     static void execute_expire_events() {

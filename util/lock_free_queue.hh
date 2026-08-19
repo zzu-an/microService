@@ -25,54 +25,131 @@ struct Node {
 /*
  * mpsc采用链表 而不是数组 是因为多生产者 用数组 会竞争数组索引！！！
  */
+// template<typename T>
+// class MpscQueue {
+// public:
+// 	MpscQueue() {
+//
+// 		auto* dummy = allocator_.create<Node<T>>();
+// 		head_ = dummy;
+// 		tail_.store(dummy,std::memory_order_relaxed);
+// 	}
+//
+// 	void push(T& value) {
+// 		size_++;
+// 		auto* node = allocator_.create<Node<T>>(value);
+// 		auto* old_value = tail_.exchange(node,std::memory_order_relaxed);
+// 		old_value->next.store(node,std::memory_order_release);
+// 	}
+//
+// 	void push(T&& value) {
+// 		size_++;
+// 		auto* node = allocator_.create<Node<T>>(std::move(value));
+// 		auto* old_value = tail_.exchange(node,std::memory_order_relaxed);
+// 		old_value->next.store(node,std::memory_order_release);
+// 	}
+//
+// 	bool pop(T& out) {
+// 		auto* node = head_->next.load(std::memory_order_acquire);
+// 		if (!node) return false;
+// 		size_--;
+// 		out = std::move(node->v);
+// 		allocator_.destroy(head_);
+// 		head_ = node;
+// 		return true;
+// 	}
+//
+// 	template<typename Fn>
+// 	void drain_all(Fn fn) {
+// 		T value;
+// 		while (pop(value)) {
+// 			fn(value);
+// 		}
+// 	}
+//
+// public:
+// 	size_t size_;
+// 	Node<T> * head_;
+// 	mem::ObjectPool allocator_{sizeof(Node<T>),1024,};
+// 	alignas(64) std::atomic<Node<T>*> tail_;
+// };
+
 template<typename T>
 class MpscQueue {
 public:
-	MpscQueue() {
+    MpscQueue() {
+        auto* dummy = allocator_.create();
+        head_ = dummy;
+        tail_.store(dummy, std::memory_order_relaxed);
+    }
 
-		auto* dummy = allocator_.create<Node<T>>();
-		head_ = dummy;
-		tail_.store(dummy,std::memory_order_relaxed);
-	}
+    ~MpscQueue() {
+        T value{};
+        while (pop(value)) {}
 
-	void push(T& value) {
-		size_++;
-		auto* node = allocator_.create<Node<T>>(value);
-		auto* old_value = tail_.exchange(node,std::memory_order_relaxed);
-		old_value->next.store(node,std::memory_order_release);
-	}
+        allocator_.destroy(head_);
+        head_ = nullptr;
+    }
 
-	void push(T&& value) {
-		size_++;
-		auto* node = allocator_.create<Node<T>>(std::move(value));
-		auto* old_value = tail_.exchange(node,std::memory_order_relaxed);
-		old_value->next.store(node,std::memory_order_release);
-	}
+    void push(const T& value) {
+        auto* node = allocator_.create(value);
 
-	bool pop(T& out) {
-		auto* node = head_->next.load(std::memory_order_acquire);
-		if (!node) return false;
-		size_--;
-		out = std::move(node->v);
-		allocator_.destroy(head_);
-		head_ = node;
-		return true;
-	}
+        auto* previous =
+            tail_.exchange(node, std::memory_order_acq_rel);
 
-	template<typename Fn>
-	void drain_all(Fn fn) {
-		T value;
-		while (pop(value)) {
-			fn(value);
-		}
-	}
+        previous->next.store(node, std::memory_order_release);
+        size_.fetch_add(1, std::memory_order_relaxed);
+    }
 
-public:
-	size_t size_;
-	Node<T> * head_;
-	mem::ObjectPool allocator_{1024,sizeof(Node<T>)};
-	alignas(64) std::atomic<Node<T>*> tail_;
+    void push(T&& value) {
+        auto* node = allocator_.create(std::move(value));
+
+        auto* previous =
+            tail_.exchange(node, std::memory_order_acq_rel);
+
+        previous->next.store(node, std::memory_order_release);
+        size_.fetch_add(1, std::memory_order_relaxed);
+    }
+
+    bool pop(T& out) {
+        Node<T>* next =
+            head_->next.load(std::memory_order_acquire);
+
+        if (!next) {
+            return false;
+        }
+
+        out = std::move(next->v);
+
+        Node<T>* previous = head_;
+        head_ = next;
+
+        allocator_.destroy(previous);
+        size_.fetch_sub(1, std::memory_order_relaxed);
+
+        return true;
+    }
+
+    template<typename Fn>
+    void drain_all(Fn fn) {
+    	T value;
+    	while (pop(value)) {
+    		fn(value);
+    	}
+    }
+
+private:
+    std::atomic<std::size_t> size_{0};
+
+    // 只能由消费线程修改。
+    Node<T>* head_{nullptr};
+
+    // 生产者共同修改。
+    alignas(64) std::atomic<Node<T>*> tail_{nullptr};
+
+    mem::ConcurrentObjectPool<Node<T>, 1024, 64> allocator_;
 };
+
 // template<typename T>
 // class MpscQueue {
 // public:

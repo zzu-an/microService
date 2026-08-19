@@ -183,6 +183,21 @@ add_executable(microservices main.cc ${util_var} ${log_var} ${timer_var} ${socke
         coro/util/connection.hh
 )
 
+
+# 检查编译器是否支持 LTO / IPO
+
+include(CheckIPOSupported)
+check_ipo_supported(RESULT ipo_supported OUTPUT ipo_error)
+if(ipo_supported)
+    message(STATUS "IPO/LTO supported")
+    set_property(
+            TARGET microservices
+            PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE
+    )
+else()
+    message(STATUS "IPO/LTO not supported: ${ipo_error}")
+endif()
+
 add_dependencies(microservices run_codegen)
 
 # 只匹配特定扩展名
